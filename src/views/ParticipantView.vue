@@ -6,7 +6,7 @@ import CardDesigner from '../components/CardDesigner.vue'
 import { useSession } from '../composables/useSession'
 import { addParticipant, drawVerse } from '../lib/api'
 import { compressImage } from '../lib/image'
-import { localizeVerse, verses } from '../data/verses'
+import { localizeVerse, verseVersions, verses } from '../data/verses'
 import { lang, t } from '../lib/i18n'
 
 const props = defineProps({ code: { type: String, default: '' } })
@@ -156,7 +156,7 @@ async function draw() {
       <div class="animate-reveal mx-auto mb-6 max-w-2xl text-center">
         <p class="text-sm font-bold uppercase tracking-[0.3em] text-amber-700">{{ t('yourVerse', { name: me.name }) }}</p>
         <p class="mt-2 font-serif text-2xl leading-snug sm:text-3xl">”{{ myVerse.text }}”</p>
-        <p class="mt-2 font-semibold text-stone-500">{{ myVerse.ref }}</p>
+        <p class="mt-2 font-semibold text-stone-500">{{ myVerse.ref }} ({{ verseVersions[lang] }})</p>
         <p class="mt-3 text-stone-600">{{ t('designHint') }}</p>
       </div>
       <CardDesigner :participant="me" />
