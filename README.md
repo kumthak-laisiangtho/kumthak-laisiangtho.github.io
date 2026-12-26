@@ -22,7 +22,7 @@ Vue Router (HashHistory), Supabase (Postgres + Realtime), html2canvas, qrcode.
     ├── App.vue
     ├── style.css
     ├── router/index.js            # HashHistory (fungerar på Pages)
-    ├── data/verses.js             # 40 verser (svenska, engelska, Zopau) – redigera/översätt fritt
+    ├── data/verses.js             # 40 verser från bible.com: SFB15 (svenska), NKJV (engelska), TDB (Zopau) – redigera/översätt fritt
     ├── lib/
     │   ├── supabase.js            # klient från .env
     │   ├── api.js                 # sessioner, deltagare, dragning, Realtime
