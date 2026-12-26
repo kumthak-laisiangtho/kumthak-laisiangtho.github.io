@@ -6,8 +6,8 @@ import CardDesigner from '../components/CardDesigner.vue'
 import { useSession } from '../composables/useSession'
 import { addParticipant, drawVerse } from '../lib/api'
 import { compressImage } from '../lib/image'
-import { verses } from '../data/verses'
-import { t } from '../lib/i18n'
+import { localizeVerse, verses } from '../data/verses'
+import { lang, t } from '../lib/i18n'
 
 const props = defineProps({ code: { type: String, default: '' } })
 const router = useRouter()
@@ -22,6 +22,7 @@ const isMyTurn = computed(
   () => session.value?.status === 'drawing' && current.value?.id === myId.value && !me.value?.has_drawn,
 )
 const showDesigner = computed(() => Boolean(me.value?.has_drawn && revealed.value))
+const myVerse = computed(() => localizeVerse(me.value, lang.value))
 
 const name = ref('')
 const avatar = ref('')
@@ -154,8 +155,8 @@ async function draw() {
     <section v-else-if="showDesigner">
       <div class="animate-reveal mx-auto mb-6 max-w-2xl text-center">
         <p class="text-sm font-bold uppercase tracking-[0.3em] text-amber-700">{{ t('yourVerse', { name: me.name }) }}</p>
-        <p class="mt-2 font-serif text-2xl leading-snug sm:text-3xl">”{{ me.verse_text }}”</p>
-        <p class="mt-2 font-semibold text-stone-500">{{ me.verse_ref }}</p>
+        <p class="mt-2 font-serif text-2xl leading-snug sm:text-3xl">”{{ myVerse.text }}”</p>
+        <p class="mt-2 font-semibold text-stone-500">{{ myVerse.ref }}</p>
         <p class="mt-3 text-stone-600">{{ t('designHint') }}</p>
       </div>
       <CardDesigner :participant="me" />
@@ -169,7 +170,7 @@ async function draw() {
 
         <template v-if="drawing">
           <p class="animate-floaty mt-6 text-6xl">✨</p>
-          <p class="mt-3 min-h-16 font-serif text-xl italic text-stone-600">”{{ flicker?.text }}”</p>
+          <p class="mt-3 min-h-16 font-serif text-xl italic text-stone-600">”{{ flicker?.text[lang] }}”</p>
           <p class="font-semibold text-amber-700">{{ t('drawingNow') }}</p>
         </template>
 
