@@ -2,7 +2,7 @@ import { ref } from 'vue'
 
 // Simple i18n: Swedish (default), English and Zopau.
 // NOTE: the Zopau texts are a first draft — correct them here and every
-// screen updates. Verse texts themselves stay in Swedish (see verses.js).
+// screen updates. Verse texts live in verses.js (sv/en/zo).
 export const languages = [
   { id: 'sv', label: 'Svenska' },
   { id: 'en', label: 'English' },
