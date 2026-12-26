@@ -4,6 +4,7 @@ import QRCode from 'qrcode'
 import Avatar from '../components/Avatar.vue'
 import { useSession } from '../composables/useSession'
 import { joinUrl } from '../lib/api'
+import { t } from '../lib/i18n'
 
 const props = defineProps({ code: { type: String, required: true } })
 const code = props.code.toUpperCase()
@@ -18,33 +19,33 @@ onMounted(async () => {
 
 <template>
   <main class="mx-auto max-w-6xl px-4 pb-16 text-center">
-    <p v-if="loading" class="py-20 text-stone-500">Laddar…</p>
-    <p v-else-if="error || !session" class="py-20 font-semibold">Sessionen {{ code }} hittades inte.</p>
+    <p v-if="loading" class="py-20 text-stone-500">{{ t('loadingSession') }}</p>
+    <p v-else-if="error || !session" class="py-20 font-semibold">{{ t('sessionNotFound') }} ({{ code }})</p>
 
     <template v-else>
       <p class="text-sm font-bold uppercase tracking-[0.35em] text-amber-700">Årsord 2027 • {{ code }}</p>
 
       <section v-if="session.status === 'lobby'" class="mt-6">
-        <h1 class="font-serif text-5xl font-bold sm:text-6xl">Välkomna!</h1>
-        <p class="mt-3 text-xl text-stone-600">Skanna QR-koden eller gå till länken och skriv koden <strong class="tracking-widest">{{ code }}</strong></p>
+        <h1 class="font-serif text-5xl font-bold sm:text-6xl">{{ t('welcomeAll') }}</h1>
+        <p class="mt-3 text-xl text-stone-600">{{ t('scanQr', { code }) }}</p>
         <img v-if="qr" :src="qr" alt="QR-kod för registrering" class="mx-auto mt-6 h-72 w-72 rounded-3xl bg-white p-2 shadow-xl ring-1 ring-stone-200" />
         <p class="mt-4 break-all text-stone-500">{{ joinUrl(code) }}</p>
       </section>
 
       <section v-else-if="session.status === 'drawing' && current" class="mt-8">
-        <p class="text-xl font-bold uppercase tracking-[0.3em] text-amber-700">Nu är det</p>
+        <p class="text-xl font-bold uppercase tracking-[0.3em] text-amber-700">{{ t('nowTurn') }}</p>
         <Avatar :participant="current" size-class="mx-auto mt-5 h-48 w-48 text-6xl" />
         <h1 class="mt-4 font-serif text-6xl font-bold sm:text-7xl">{{ current.name }}</h1>
         <div v-if="current.has_drawn" class="animate-reveal mx-auto mt-6 max-w-3xl">
           <p class="font-serif text-3xl italic leading-snug sm:text-4xl">”{{ current.verse_text }}”</p>
           <p class="mt-3 text-lg font-bold uppercase tracking-widest text-amber-700">{{ current.verse_ref }}</p>
         </div>
-        <p v-else class="mt-5 animate-pulse text-2xl text-stone-600">Tryck på ”Slumpa mitt årsord” på din enhet ✨</p>
+        <p v-else class="mt-5 animate-pulse text-2xl text-stone-600">{{ t('pressDraw') }}</p>
       </section>
 
       <section v-else class="mt-10">
-        <h1 class="font-serif text-6xl font-bold">Tack för i kväll! 🎉</h1>
-        <p class="mt-3 text-xl text-stone-600">{{ drawnCount }} av {{ participants.length }} har fått sitt årsord för 2027.</p>
+        <h1 class="font-serif text-6xl font-bold">{{ t('thanksTonight') }}</h1>
+        <p class="mt-3 text-xl text-stone-600">{{ t('drawnOf', { d: drawnCount, n: participants.length }) }}</p>
       </section>
 
       <ul v-if="participants.length" class="mx-auto mt-12 flex max-w-4xl flex-wrap justify-center gap-3">
