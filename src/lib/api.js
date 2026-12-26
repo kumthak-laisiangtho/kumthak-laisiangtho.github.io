@@ -96,14 +96,14 @@ export async function drawVerse(sessionId, participantId) {
     const me = all.find((p) => p.id === participantId)
     if (me?.has_drawn && me.verse_ref) return me
     const used = new Set(all.map((p) => p.verse_ref).filter(Boolean))
-    const pool = verses.filter((v) => !used.has(v.ref))
+    const pool = verses.filter((v) => !used.has(v.id))
     if (!pool.length) {
       throw new Error('Alla verser är redan utdelade i den här sessionen. Lägg till fler i src/data/verses.js.')
     }
     const pick = pool[Math.floor(Math.random() * pool.length)]
     const { data, error } = await db
       .from('participants')
-      .update({ verse_text: pick.text, verse_ref: pick.ref, has_drawn: true })
+      .update({ verse_text: pick.text.sv, verse_ref: pick.id, has_drawn: true })
       .eq('id', participantId)
       .eq('has_drawn', false)
       .select()
