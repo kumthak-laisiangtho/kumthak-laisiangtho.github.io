@@ -2,7 +2,8 @@
 import { computed, reactive, ref } from 'vue'
 import html2canvas from 'html2canvas'
 import { initials } from '../lib/image'
-import { t } from '../lib/i18n'
+import { lang, t } from '../lib/i18n'
+import { localizeVerse } from '../data/verses'
 
 const props = defineProps({ participant: { type: Object, required: true } })
 
@@ -34,6 +35,7 @@ const opt = reactive({
   textOffsetY: 0,
 })
 
+const verse = computed(() => localizeVerse(props.participant, lang.value))
 const theme = computed(() => themes.find((x) => x.id === opt.themeId))
 const themeName = (id) => t('themes')[id] ?? id
 const fontName = (id) => t('fonts')[id] ?? id
@@ -99,8 +101,8 @@ async function saveJpg() {
 
           <div class="my-4 h-px w-24" :style="{ background: theme.accent }" />
 
-          <p class="leading-snug" :style="{ fontSize: opt.verseSize + 'px' }">”{{ participant.verse_text }}”</p>
-          <p class="mt-3 text-sm font-semibold uppercase tracking-widest" :style="{ color: theme.accent }">{{ participant.verse_ref }}</p>
+          <p class="leading-snug" :style="{ fontSize: opt.verseSize + 'px' }">”{{ verse.text }}”</p>
+          <p class="mt-3 text-sm font-semibold uppercase tracking-widest" :style="{ color: theme.accent }">{{ verse.ref }}</p>
         </div>
       </div>
 
