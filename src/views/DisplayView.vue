@@ -5,7 +5,7 @@ import Avatar from '../components/Avatar.vue'
 import { useSession } from '../composables/useSession'
 import { joinUrl } from '../lib/api'
 import { lang, t } from '../lib/i18n'
-import { localizeVerse } from '../data/verses'
+import { localizeVerse, verseVersions } from '../data/verses'
 
 const props = defineProps({ code: { type: String, required: true } })
 const code = props.code.toUpperCase()
@@ -39,7 +39,7 @@ onMounted(async () => {
         <h1 class="mt-4 font-serif text-6xl font-bold sm:text-7xl">{{ current.name }}</h1>
         <div v-if="current.has_drawn" class="animate-reveal mx-auto mt-6 max-w-3xl">
           <p class="font-serif text-3xl italic leading-snug sm:text-4xl">”{{ localizeVerse(current, lang).text }}”</p>
-          <p class="mt-3 text-lg font-bold uppercase tracking-widest text-amber-700">{{ localizeVerse(current, lang).ref }}</p>
+          <p class="mt-3 text-lg font-bold uppercase tracking-widest text-amber-700">{{ localizeVerse(current, lang).ref }} ({{ verseVersions[lang] }})</p>
         </div>
         <p v-else class="mt-5 animate-pulse text-2xl text-stone-600">{{ t('pressDraw') }}</p>
       </section>
