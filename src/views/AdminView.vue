@@ -4,7 +4,8 @@ import QRCode from 'qrcode'
 import Avatar from '../components/Avatar.vue'
 import { useSession } from '../composables/useSession'
 import { displayUrl, joinUrl, removeParticipant, saveOrder, updateSession } from '../lib/api'
-import { t } from '../lib/i18n'
+import { lang, t } from '../lib/i18n'
+import { localizeVerse } from '../data/verses'
 
 const props = defineProps({ code: { type: String, required: true } })
 const code = props.code.toUpperCase()
@@ -124,7 +125,7 @@ function remove(p) {
               <div>
                 <p class="text-sm uppercase tracking-widest text-amber-300">{{ t('nowTurn') }}</p>
                 <p class="text-2xl font-bold">{{ current.name }}</p>
-                <p class="text-sm text-stone-300">{{ current.has_drawn ? t('hasDrawnRef', { ref: current.verse_ref }) : t('waitingDraw') }}</p>
+                <p class="text-sm text-stone-300">{{ current.has_drawn ? t('hasDrawnRef', { ref: localizeVerse(current, lang).ref }) : t('waitingDraw') }}</p>
               </div>
             </div>
             <p v-else-if="allDrawn" class="mt-4 rounded-3xl bg-emerald-50 p-4 font-semibold text-emerald-900">{{ t('allDrawn') }}</p>
@@ -152,7 +153,7 @@ function remove(p) {
                 <Avatar :participant="p" />
                 <div class="min-w-0 flex-1">
                   <p class="truncate font-semibold">{{ p.name }}</p>
-                  <p class="truncate text-sm text-stone-500">{{ p.has_drawn ? p.verse_ref : t('notDrawnYet') }}</p>
+                  <p class="truncate text-sm text-stone-500">{{ p.has_drawn ? localizeVerse(p, lang).ref : t('notDrawnYet') }}</p>
                 </div>
                 <span v-if="current?.id === p.id" class="rounded-full bg-amber-600 px-2 py-1 text-xs font-bold text-white">{{ t('onTurn') }}</span>
                 <div class="flex shrink-0 gap-1">
