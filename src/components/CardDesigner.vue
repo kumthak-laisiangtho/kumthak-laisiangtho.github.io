@@ -1,0 +1,168 @@
+<script setup>
+import { computed, reactive, ref } from 'vue'
+import html2canvas from 'html2canvas'
+import { initials } from '../lib/image'
+
+const props = defineProps({ participant: { type: Object, required: true } })
+
+const themes = [
+  { id: 'sand', name: 'Varm sand', bg: 'linear-gradient(160deg,#fdf6e9 0%,#f3dfba 55%,#e7c48d 100%)', ink: '#4a3419', accent: '#b07d2b', ring: 'rgba(176,125,43,.45)' },
+  { id: 'gold', name: 'Guld', bg: 'linear-gradient(155deg,#3a2a12 0%,#7a5a1e 55%,#c9a24b 100%)', ink: '#fff8e6', accent: '#f2d492', ring: 'rgba(242,212,146,.6)' },
+  { id: 'midnight', name: 'Midnatt', bg: 'linear-gradient(165deg,#0b1026 0%,#1b2450 60%,#33407e 100%)', ink: '#eef1ff', accent: '#c7d2fe', ring: 'rgba(199,210,254,.55)' },
+  { id: 'nature', name: 'Naturgrön', bg: 'linear-gradient(160deg,#eef6ec 0%,#cfe5c8 55%,#93bd8b 100%)', ink: '#213d24', accent: '#4d7c4f', ring: 'rgba(77,124,79,.45)' },
+  { id: 'minimal', name: 'Ljus minimalism', bg: 'linear-gradient(180deg,#ffffff 0%,#f4f4f5 100%)', ink: '#27272a', accent: '#a1a1aa', ring: 'rgba(39,39,42,.18)' },
+]
+const fonts = [
+  { id: 'serif', name: 'Serif', family: '"Playfair Display", Georgia, serif' },
+  { id: 'sans', name: 'Sans-serif', family: 'Inter, system-ui, sans-serif' },
+  { id: 'hand', name: 'Handstil', family: '"Dancing Script", cursive' },
+]
+const colors = ['#ffffff', '#fff8e6', '#4a3419', '#27272a', '#b07d2b', '#7c2d12', '#1e3a5f', '#365314']
+
+const opt = reactive({
+  themeId: 'sand',
+  fontId: 'serif',
+  textColor: '', // empty = theme ink
+  shape: 'circle', // circle | rounded
+  portraitSize: 150, // px in the 400px-wide preview
+  portraitZoom: 1,
+  portraitX: 50, // object-position %
+  portraitY: 50,
+  nameSize: 30,
+  verseSize: 19,
+  textOffsetY: 0,
+})
+
+const theme = computed(() => themes.find((t) => t.id === opt.themeId))
+const font = computed(() => fonts.find((f) => f.id === opt.fontId))
+const ink = computed(() => opt.textColor || theme.value.ink)
+const cardRef = ref(null)
+const saving = ref(false)
+const saveError = ref('')
+
+async function saveJpg() {
+  saving.value = true
+  saveError.value = ''
+  try {
+    const canvas = await html2canvas(cardRef.value, {
+      scale: 3, // 400x500 preview -> 1200x1500 JPG
+      useCORS: true,
+      backgroundColor: null,
+      logging: false,
+    })
+    const link = document.createElement('a')
+    link.download = `arsord-2027-${props.participant.name.trim().toLowerCase().replace(/\s+/g, '-')}.jpg`
+    link.href = canvas.toDataURL('image/jpeg', 0.92)
+    link.click()
+  } catch {
+    saveError.value = 'Kunde inte skapa bilden. Prova igen, eller ta en skärmbild av kortet.'
+  } finally {
+    saving.value = false
+  }
+}
+</script>
+
+<template>
+  <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,440px)_1fr]">
+    <!-- Live preview (this exact node becomes the JPG) -->
+    <div class="mx-auto w-full max-w-[400px]">
+      <div ref="cardRef" class="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] shadow-2xl"
+           :style="{ background: theme.bg, color: ink, fontFamily: font.family }">
+        <!-- subtle ornament -->
+        <div class="pointer-events-none absolute inset-3 rounded-[22px] border" :style="{ borderColor: theme.ring }" />
+        <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-25" :style="{ background: theme.accent }" />
+        <div class="pointer-events-none absolute -bottom-20 -left-16 h-52 w-52 rounded-full opacity-20" :style="{ background: theme.accent }" />
+        <p class="absolute left-0 right-0 top-6 text-center text-xs font-bold uppercase tracking-[0.35em]" :style="{ color: theme.accent }">✦ ✦ ✦</p>
+
+        <div class="relative flex h-full flex-col items-center px-8 pb-8 pt-12 text-center"
+             :style="{ transform: `translateY(${opt.textOffsetY}px)` }">
+          <div class="shrink-0 overflow-hidden shadow-xl ring-4"
+               :style="{
+                 width: opt.portraitSize + 'px', height: opt.portraitSize + 'px',
+                 borderRadius: opt.shape === 'circle' ? '9999px' : '28px',
+                 '--tw-ring-color': theme.ring,
+               }">
+            <img v-if="participant.avatar_url" :src="participant.avatar_url" :alt="participant.name"
+                 class="h-full w-full object-cover"
+                 :style="{ objectPosition: `${opt.portraitX}% ${opt.portraitY}%`, transform: `scale(${opt.portraitZoom})` }" />
+            <div v-else class="flex h-full w-full items-center justify-center text-5xl font-bold"
+                 :style="{ background: theme.accent, color: theme.bg.includes('#0b1026') || theme.id === 'gold' ? '#1c1917' : '#ffffff' }">
+              {{ initials(participant.name) }}
+            </div>
+          </div>
+
+          <p class="mt-5 text-sm font-bold uppercase tracking-[0.3em]" :style="{ color: theme.accent }">Årsord 2027</p>
+          <h3 class="mt-1 font-bold leading-tight" :style="{ fontSize: opt.nameSize + 'px' }">{{ participant.name }}</h3>
+
+          <div class="my-4 h-px w-24" :style="{ background: theme.accent }" />
+
+          <p class="leading-snug" :style="{ fontSize: opt.verseSize + 'px' }">”{{ participant.verse_text }}”</p>
+          <p class="mt-3 text-sm font-semibold uppercase tracking-widest" :style="{ color: theme.accent }">{{ participant.verse_ref }}</p>
+        </div>
+      </div>
+
+      <button class="btn-primary mt-4 w-full !py-4 text-lg" :disabled="saving" @click="saveJpg">
+        {{ saving ? 'Skapar bild…' : 'Spara min bild (JPG)' }}
+      </button>
+      <p v-if="saveError" class="mt-2 rounded-2xl bg-red-50 p-3 text-sm text-red-800">{{ saveError }}</p>
+    </div>
+
+    <!-- Controls -->
+    <div class="card space-y-6">
+      <div>
+        <p class="label">Bakgrund / tema</p>
+        <div class="flex flex-wrap gap-2">
+          <button v-for="t in themes" :key="t.id" class="rounded-2xl px-3 py-2 text-sm font-semibold ring-2 transition"
+                  :style="{ background: t.bg, color: t.ink, '--tw-ring-color': opt.themeId === t.id ? '#b45309' : 'transparent' }"
+                  @click="opt.themeId = t.id">{{ t.name }}</button>
+        </div>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <p class="label">Typsnitt</p>
+          <div class="flex gap-2">
+            <button v-for="f in fonts" :key="f.id" class="btn-secondary flex-1 !px-2"
+                    :class="{ '!bg-stone-900 !text-white': opt.fontId === f.id }"
+                    :style="{ fontFamily: f.family }" @click="opt.fontId = f.id">{{ f.name }}</button>
+          </div>
+        </div>
+        <div>
+          <p class="label">Ramform</p>
+          <div class="flex gap-2">
+            <button class="btn-secondary flex-1" :class="{ '!bg-stone-900 !text-white': opt.shape === 'circle' }" @click="opt.shape = 'circle'">Cirkel</button>
+            <button class="btn-secondary flex-1" :class="{ '!bg-stone-900 !text-white': opt.shape === 'rounded' }" @click="opt.shape = 'rounded'">Rundad</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="label">Textfärg</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <button class="btn-secondary !px-3 !py-1.5 text-sm" :class="{ '!bg-stone-900 !text-white': !opt.textColor }" @click="opt.textColor = ''">Temats färg</button>
+          <button v-for="c in colors" :key="c" class="h-9 w-9 rounded-full ring-2 ring-stone-300 transition"
+                  :style="{ background: c, '--tw-ring-color': opt.textColor === c ? '#b45309' : undefined }"
+                  :aria-label="`Textfärg ${c}`" @click="opt.textColor = c" />
+          <input v-model="opt.textColor" type="color" class="h-9 w-12 cursor-pointer rounded-lg border border-stone-300 bg-white" aria-label="Egen textfärg" />
+        </div>
+      </div>
+
+      <div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+        <label class="block"><span class="label">Bildstorlek</span>
+          <input v-model.number="opt.portraitSize" type="range" min="90" max="210" class="w-full accent-amber-700" /></label>
+        <label class="block"><span class="label">Bildzoom</span>
+          <input v-model.number="opt.portraitZoom" type="range" min="1" max="2.2" step="0.05" class="w-full accent-amber-700" /></label>
+        <label class="block"><span class="label">Bildens läge ↔</span>
+          <input v-model.number="opt.portraitX" type="range" min="0" max="100" class="w-full accent-amber-700" /></label>
+        <label class="block"><span class="label">Bildens läge ↕</span>
+          <input v-model.number="opt.portraitY" type="range" min="0" max="100" class="w-full accent-amber-700" /></label>
+        <label class="block"><span class="label">Namnets storlek</span>
+          <input v-model.number="opt.nameSize" type="range" min="20" max="44" class="w-full accent-amber-700" /></label>
+        <label class="block"><span class="label">Versens storlek</span>
+          <input v-model.number="opt.verseSize" type="range" min="14" max="28" class="w-full accent-amber-700" /></label>
+        <label class="block sm:col-span-2"><span class="label">Textens höjdläge</span>
+          <input v-model.number="opt.textOffsetY" type="range" min="-24" max="24" class="w-full accent-amber-700" /></label>
+      </div>
+    </div>
+  </div>
+</template>
