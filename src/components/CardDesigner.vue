@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import html2canvas from 'html2canvas'
 import { initials } from '../lib/image'
+import { t } from '../lib/i18n'
 
 const props = defineProps({ participant: { type: Object, required: true } })
 
@@ -33,7 +34,9 @@ const opt = reactive({
   textOffsetY: 0,
 })
 
-const theme = computed(() => themes.find((t) => t.id === opt.themeId))
+const theme = computed(() => themes.find((x) => x.id === opt.themeId))
+const themeName = (id) => t('themes')[id] ?? id
+const fontName = (id) => t('fonts')[id] ?? id
 const font = computed(() => fonts.find((f) => f.id === opt.fontId))
 const ink = computed(() => opt.textColor || theme.value.ink)
 const cardRef = ref(null)
@@ -55,7 +58,7 @@ async function saveJpg() {
     link.href = canvas.toDataURL('image/jpeg', 0.92)
     link.click()
   } catch {
-    saveError.value = 'Kunde inte skapa bilden. Prova igen, eller ta en skärmbild av kortet.'
+    saveError.value = t('saveError')
   } finally {
     saving.value = false
   }
@@ -91,7 +94,7 @@ async function saveJpg() {
             </div>
           </div>
 
-          <p class="mt-5 text-sm font-bold uppercase tracking-[0.3em]" :style="{ color: theme.accent }">Årsord 2027</p>
+          <p class="mt-5 text-sm font-bold uppercase tracking-[0.3em]" :style="{ color: theme.accent }">{{ t('cardTitle') }}</p>
           <h3 class="mt-1 font-bold leading-tight" :style="{ fontSize: opt.nameSize + 'px' }">{{ participant.name }}</h3>
 
           <div class="my-4 h-px w-24" :style="{ background: theme.accent }" />
@@ -102,7 +105,7 @@ async function saveJpg() {
       </div>
 
       <button class="btn-primary mt-4 w-full !py-4 text-lg" :disabled="saving" @click="saveJpg">
-        {{ saving ? 'Skapar bild…' : 'Spara min bild (JPG)' }}
+        {{ saving ? t('creatingImage') : t('saveJpg') }}
       </button>
       <p v-if="saveError" class="mt-2 rounded-2xl bg-red-50 p-3 text-sm text-red-800">{{ saveError }}</p>
     </div>
@@ -110,57 +113,57 @@ async function saveJpg() {
     <!-- Controls -->
     <div class="card space-y-6">
       <div>
-        <p class="label">Bakgrund / tema</p>
+        <p class="label">{{ t('theme') }}</p>
         <div class="flex flex-wrap gap-2">
           <button v-for="t in themes" :key="t.id" class="rounded-2xl px-3 py-2 text-sm font-semibold ring-2 transition"
                   :style="{ background: t.bg, color: t.ink, '--tw-ring-color': opt.themeId === t.id ? '#b45309' : 'transparent' }"
-                  @click="opt.themeId = t.id">{{ t.name }}</button>
+                  @click="opt.themeId = t.id">{{ themeName(t.id) }}</button>
         </div>
       </div>
 
       <div class="grid gap-5 sm:grid-cols-2">
         <div>
-          <p class="label">Typsnitt</p>
+          <p class="label">{{ t('font') }}</p>
           <div class="flex gap-2">
             <button v-for="f in fonts" :key="f.id" class="btn-secondary flex-1 !px-2"
                     :class="{ '!bg-stone-900 !text-white': opt.fontId === f.id }"
-                    :style="{ fontFamily: f.family }" @click="opt.fontId = f.id">{{ f.name }}</button>
+                    :style="{ fontFamily: f.family }" @click="opt.fontId = f.id">{{ fontName(f.id) }}</button>
           </div>
         </div>
         <div>
-          <p class="label">Ramform</p>
+          <p class="label">{{ t('frame') }}</p>
           <div class="flex gap-2">
-            <button class="btn-secondary flex-1" :class="{ '!bg-stone-900 !text-white': opt.shape === 'circle' }" @click="opt.shape = 'circle'">Cirkel</button>
-            <button class="btn-secondary flex-1" :class="{ '!bg-stone-900 !text-white': opt.shape === 'rounded' }" @click="opt.shape = 'rounded'">Rundad</button>
+            <button class="btn-secondary flex-1" :class="{ '!bg-stone-900 !text-white': opt.shape === 'circle' }" @click="opt.shape = 'circle'">{{ t('circle') }}</button>
+            <button class="btn-secondary flex-1" :class="{ '!bg-stone-900 !text-white': opt.shape === 'rounded' }" @click="opt.shape = 'rounded'">{{ t('rounded') }}</button>
           </div>
         </div>
       </div>
 
       <div>
-        <p class="label">Textfärg</p>
+        <p class="label">{{ t('textColor') }}</p>
         <div class="flex flex-wrap items-center gap-2">
-          <button class="btn-secondary !px-3 !py-1.5 text-sm" :class="{ '!bg-stone-900 !text-white': !opt.textColor }" @click="opt.textColor = ''">Temats färg</button>
+          <button class="btn-secondary !px-3 !py-1.5 text-sm" :class="{ '!bg-stone-900 !text-white': !opt.textColor }" @click="opt.textColor = ''">{{ t('themeColor') }}</button>
           <button v-for="c in colors" :key="c" class="h-9 w-9 rounded-full ring-2 ring-stone-300 transition"
                   :style="{ background: c, '--tw-ring-color': opt.textColor === c ? '#b45309' : undefined }"
                   :aria-label="`Textfärg ${c}`" @click="opt.textColor = c" />
-          <input v-model="opt.textColor" type="color" class="h-9 w-12 cursor-pointer rounded-lg border border-stone-300 bg-white" aria-label="Egen textfärg" />
+          <input v-model="opt.textColor" type="color" class="h-9 w-12 cursor-pointer rounded-lg border border-stone-300 bg-white" :aria-label="t('ownColor')" />
         </div>
       </div>
 
       <div class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-        <label class="block"><span class="label">Bildstorlek</span>
+        <label class="block"><span class="label">{{ t('portraitSize') }}</span>
           <input v-model.number="opt.portraitSize" type="range" min="90" max="210" class="w-full accent-amber-700" /></label>
-        <label class="block"><span class="label">Bildzoom</span>
+        <label class="block"><span class="label">{{ t('portraitZoom') }}</span>
           <input v-model.number="opt.portraitZoom" type="range" min="1" max="2.2" step="0.05" class="w-full accent-amber-700" /></label>
-        <label class="block"><span class="label">Bildens läge ↔</span>
+        <label class="block"><span class="label">{{ t('portraitX') }}</span>
           <input v-model.number="opt.portraitX" type="range" min="0" max="100" class="w-full accent-amber-700" /></label>
-        <label class="block"><span class="label">Bildens läge ↕</span>
+        <label class="block"><span class="label">{{ t('portraitY') }}</span>
           <input v-model.number="opt.portraitY" type="range" min="0" max="100" class="w-full accent-amber-700" /></label>
-        <label class="block"><span class="label">Namnets storlek</span>
+        <label class="block"><span class="label">{{ t('nameSize') }}</span>
           <input v-model.number="opt.nameSize" type="range" min="20" max="44" class="w-full accent-amber-700" /></label>
-        <label class="block"><span class="label">Versens storlek</span>
+        <label class="block"><span class="label">{{ t('verseSize') }}</span>
           <input v-model.number="opt.verseSize" type="range" min="14" max="28" class="w-full accent-amber-700" /></label>
-        <label class="block sm:col-span-2"><span class="label">Textens höjdläge</span>
+        <label class="block sm:col-span-2"><span class="label">{{ t('textHeight') }}</span>
           <input v-model.number="opt.textOffsetY" type="range" min="-24" max="24" class="w-full accent-amber-700" /></label>
       </div>
     </div>
