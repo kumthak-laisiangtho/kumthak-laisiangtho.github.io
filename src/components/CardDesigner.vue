@@ -3,7 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import html2canvas from 'html2canvas'
 import { initials } from '../lib/image'
 import { lang, t } from '../lib/i18n'
-import { localizeVerse } from '../data/verses'
+import { localizeVerse, verseVersions } from '../data/verses'
 
 const props = defineProps({ participant: { type: Object, required: true } })
 
@@ -102,7 +102,7 @@ async function saveJpg() {
           <div class="my-4 h-px w-24" :style="{ background: theme.accent }" />
 
           <p class="leading-snug" :style="{ fontSize: opt.verseSize + 'px' }">”{{ verse.text }}”</p>
-          <p class="mt-3 text-sm font-semibold uppercase tracking-widest" :style="{ color: theme.accent }">{{ verse.ref }}</p>
+          <p class="mt-3 text-sm font-semibold uppercase tracking-widest" :style="{ color: theme.accent }">{{ verse.ref }} · {{ verseVersions[lang] }}</p>
         </div>
       </div>
 
