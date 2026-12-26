@@ -7,6 +7,7 @@ import { useSession } from '../composables/useSession'
 import { addParticipant, drawVerse } from '../lib/api'
 import { compressImage } from '../lib/image'
 import { verses } from '../data/verses'
+import { t } from '../lib/i18n'
 
 const props = defineProps({ code: { type: String, default: '' } })
 const router = useRouter()
@@ -104,52 +105,58 @@ async function draw() {
   <main class="mx-auto max-w-5xl px-4 pb-16">
     <!-- No code in URL yet -->
     <form v-if="!code" class="card mx-auto max-w-md text-center" @submit.prevent="goToCode">
-      <h1 class="font-serif text-3xl font-bold">Gå med i session</h1>
-      <p class="mt-2 text-stone-600">Skriv sessionskoden du fått av admin.</p>
+      <h1 class="font-serif text-3xl font-bold">{{ t('joinSession') }}</h1>
+      <p class="mt-2 text-stone-600">{{ t('enterCode') }}</p>
       <input v-model="codeInput" class="input mt-5 text-center text-2xl font-bold uppercase tracking-[0.3em]" maxlength="6" placeholder="ABC123" />
-      <button class="btn-primary mt-4 w-full" :disabled="!codeInput.trim()">Fortsätt</button>
+      <button class="btn-primary mt-4 w-full" :disabled="!codeInput.trim()">{{ t('continue') }}</button>
     </form>
 
-    <p v-else-if="loading" class="py-16 text-center text-stone-500">Laddar session {{ code }}…</p>
+    <p v-else-if="loading" class="py-16 text-center text-stone-500">{{ t('loadingCode', { code }) }}</p>
 
     <div v-else-if="error || !session" class="card mx-auto max-w-lg text-center">
-      <p class="font-bold">Sessionen hittades inte</p>
-      <p class="mt-1 text-stone-600">{{ error || `Kontrollera koden ${code} och försök igen.` }}</p>
-      <RouterLink to="/" class="btn-primary mt-4">Till startsidan</RouterLink>
+      <p class="font-bold">{{ t('sessionNotFound') }}</p>
+      <p class="mt-1 text-stone-600">{{ error || t('checkCode', { code }) }}</p>
+      <RouterLink to="/" class="btn-primary mt-4">{{ t('toHome') }}</RouterLink>
     </div>
 
     <!-- Registration -->
     <form v-else-if="!me" class="card mx-auto max-w-md" @submit.prevent="join">
-      <h1 class="text-center font-serif text-3xl font-bold">Välkommen!</h1>
-      <p class="mt-1 text-center text-stone-600">Session <strong class="tracking-widest">{{ code }}</strong> • {{ participants.length }} anmälda</p>
+      <h1 class="text-center font-serif text-3xl font-bold">{{ t('welcome') }}</h1>
+      <p class="mt-1 text-center text-stone-600">{{ t('sessionInfo', { code, n: participants.length }) }}</p>
 
       <div class="mt-6 flex flex-col items-center">
         <img v-if="avatar" :src="avatar" alt="Din porträttbild" class="h-32 w-32 rounded-full object-cover shadow ring-4 ring-amber-200" />
         <div v-else class="flex h-32 w-32 items-center justify-center rounded-full bg-stone-200 text-4xl">📷</div>
-        <label class="btn-secondary mt-4 cursor-pointer">
-          {{ avatar ? 'Byt bild' : 'Ladda upp / ta bild' }}
-          <input type="file" accept="image/*" capture="user" class="hidden" @change="onPhoto" />
-        </label>
-        <p class="mt-1 text-xs text-stone-500">Bilden komprimeras i webbläsaren. Den är valfri.</p>
+        <div class="mt-4 flex flex-wrap justify-center gap-2">
+          <label class="btn-secondary cursor-pointer">
+            {{ avatar ? t('changePhoto') : t('uploadPortrait') }}
+            <input type="file" accept="image/*" class="hidden" @change="onPhoto" />
+          </label>
+          <label class="btn-secondary cursor-pointer">
+            {{ t('takeSelfie') }}
+            <input type="file" accept="image/*" capture="user" class="hidden" @change="onPhoto" />
+          </label>
+        </div>
+        <p class="mt-1 text-xs text-stone-500">{{ t('photoHint') }}</p>
       </div>
 
       <label class="mt-5 block">
-        <span class="label">Ditt namn</span>
-        <input v-model="name" class="input" maxlength="80" placeholder="För- och efternamn" autocomplete="name" />
+        <span class="label">{{ t('yourName') }}</span>
+        <input v-model="name" class="input" maxlength="80" :placeholder="t('namePlaceholder')" autocomplete="name" />
       </label>
       <p v-if="formError" class="mt-3 rounded-2xl bg-red-50 p-3 text-red-800">{{ formError }}</p>
       <button class="btn-primary mt-5 w-full !py-4 text-lg" :disabled="joining || !name.trim()">
-        {{ joining ? 'Registrerar…' : 'Registrera mig' }}
+        {{ joining ? t('registering') : t('registerMe') }}
       </button>
     </form>
 
     <!-- After drawing: designer -->
     <section v-else-if="showDesigner">
       <div class="animate-reveal mx-auto mb-6 max-w-2xl text-center">
-        <p class="text-sm font-bold uppercase tracking-[0.3em] text-amber-700">Ditt årsord 2027, {{ me.name }}</p>
+        <p class="text-sm font-bold uppercase tracking-[0.3em] text-amber-700">{{ t('yourVerse', { name: me.name }) }}</p>
         <p class="mt-2 font-serif text-2xl leading-snug sm:text-3xl">”{{ me.verse_text }}”</p>
         <p class="mt-2 font-semibold text-stone-500">{{ me.verse_ref }}</p>
-        <p class="mt-3 text-stone-600">Gör kortet till ditt eget nedan och spara det som JPG.</p>
+        <p class="mt-3 text-stone-600">{{ t('designHint') }}</p>
       </div>
       <CardDesigner :participant="me" />
     </section>
@@ -163,39 +170,39 @@ async function draw() {
         <template v-if="drawing">
           <p class="animate-floaty mt-6 text-6xl">✨</p>
           <p class="mt-3 min-h-16 font-serif text-xl italic text-stone-600">”{{ flicker?.text }}”</p>
-          <p class="font-semibold text-amber-700">Ditt årsord dras…</p>
+          <p class="font-semibold text-amber-700">{{ t('drawingNow') }}</p>
         </template>
 
         <template v-else-if="isMyTurn">
-          <p class="mt-4 text-lg font-semibold text-amber-800">Det är din tur! 🎉</p>
-          <button class="btn-primary mt-4 w-full !py-5 !text-2xl" @click="draw">Slumpa mitt årsord</button>
+          <p class="mt-4 text-lg font-semibold text-amber-800">{{ t('yourTurn') }}</p>
+          <button class="btn-primary mt-4 w-full !py-5 !text-2xl" @click="draw">{{ t('drawMine') }}</button>
         </template>
 
         <template v-else-if="session.status === 'lobby'">
-          <p class="mt-4 text-lg text-stone-600">Väntar på att admin ska starta lottningen…</p>
+          <p class="mt-4 text-lg text-stone-600">{{ t('waitingAdmin') }}</p>
         </template>
 
         <template v-else-if="session.status === 'drawing'">
           <p class="mt-4 text-lg text-stone-600">
-            Nu är det <strong>{{ current?.name }}</strong> som står på tur.
+            {{ t('nowTurnName', { name: current?.name }) }}
           </p>
-          <p class="text-stone-500">Din tur kommer snart — håll den här sidan öppen.</p>
+          <p class="text-stone-500">{{ t('yourTurnSoon') }}</p>
         </template>
 
         <template v-else>
-          <p class="mt-4 text-lg text-stone-600">Lottningen är avslutad. Tack för att du var med!</p>
+          <p class="mt-4 text-lg text-stone-600">{{ t('finishedThanks') }}</p>
         </template>
 
         <p v-if="drawError" class="mt-4 rounded-2xl bg-red-50 p-3 text-red-800">{{ drawError }}</p>
       </div>
 
       <div class="card mt-6 text-left">
-        <h2 class="font-serif text-xl font-bold">Anmälda ({{ participants.length }})</h2>
+        <h2 class="font-serif text-xl font-bold">{{ t('registered', { n: participants.length }) }}</h2>
         <ul class="mt-3 grid gap-2 sm:grid-cols-2">
           <li v-for="p in participants" :key="p.id" class="flex items-center gap-3 rounded-2xl bg-stone-50 p-2"
               :class="{ 'ring-2 ring-amber-400': current?.id === p.id }">
             <Avatar :participant="p" size-class="h-10 w-10 text-sm" />
-            <span class="min-w-0 flex-1 truncate font-medium">{{ p.name }}{{ p.id === me.id ? ' (du)' : '' }}</span>
+            <span class="min-w-0 flex-1 truncate font-medium">{{ p.name }}{{ p.id === me.id ? ` (${t('you')})` : '' }}</span>
             <span v-if="p.has_drawn" class="text-emerald-600" title="Har dragit">✓</span>
           </li>
         </ul>
