@@ -22,7 +22,7 @@ Vue Router (HashHistory), Supabase (Postgres + Realtime), html2canvas, qrcode.
     ├── App.vue
     ├── style.css
     ├── router/index.js            # HashHistory (fungerar på Pages)
-    ├── data/verses.js             # 20 verser – redigera/översätt fritt
+    ├── data/verses.js             # 40 verser (svenska, engelska, Zopau) – redigera/översätt fritt
     ├── lib/
     │   ├── supabase.js            # klient från .env
     │   ├── api.js                 # sessioner, deltagare, dragning, Realtime
@@ -115,6 +115,6 @@ Sidan blir tillgänglig på `https://<användare>.github.io/<repo>/`
 ## Anpassa
 
 - **Verser:** redigera `src/data/verses.js` (lägg till fler om gruppen är
-  större än 20 — varje `ref` måste vara unik).
+  större än 40 — varje `id` måste vara unik).
 - **Årtal/texter:** sök efter `2027` i `src/`.
 - **Teman i designern:** `themes`-listan i `src/components/CardDesigner.vue`.
