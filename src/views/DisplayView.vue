@@ -24,7 +24,7 @@ onMounted(async () => {
     <p v-else-if="error || !session" class="py-20 font-semibold">{{ t('sessionNotFound') }} ({{ code }})</p>
 
     <template v-else>
-      <p class="text-sm font-bold uppercase tracking-[0.35em] text-amber-700">Årsord 2027 • {{ code }}</p>
+      <p class="text-sm font-bold uppercase tracking-[0.35em] text-amber-700">{{ t('appTitle') }} • {{ code }}</p>
 
       <section v-if="session.status === 'lobby'" class="mt-6">
         <h1 class="font-serif text-5xl font-bold sm:text-6xl">{{ t('welcomeAll') }}</h1>
