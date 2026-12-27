@@ -29,6 +29,12 @@ const avatar = ref('')
 const joining = ref(false)
 const formError = ref('')
 const photoLoading = ref(false)
+const rawPhoto = ref('') // uncropped photo while choosing which part to show
+const cropping = ref(false)
+const cropZoom = ref(1)
+const cropX = ref(0) // offset as fraction of the frame, -0.5..0.5
+const cropY = ref(0)
+let dragStart = null
 
 const drawing = ref(false)
 const revealed = ref(false)
@@ -56,12 +62,57 @@ async function onPhoto(event) {
   formError.value = ''
   photoLoading.value = true
   try {
-    avatar.value = await compressImage(file)
+    rawPhoto.value = await compressImage(file, { maxSize: 1080 })
+    cropZoom.value = 1
+    cropX.value = 0
+    cropY.value = 0
+    cropping.value = true
   } catch (e) {
     formError.value = e.message === 'photo-heic' ? t('photoHeic') : t('photoError')
   } finally {
     photoLoading.value = false
   }
+}
+
+function onCropDrag(event) {
+  if (!dragStart) return
+  const size = event.currentTarget.clientWidth || 192
+  cropX.value = Math.max(-0.5, Math.min(0.5, dragStart.x + (event.clientX - dragStart.clientX) / size))
+  cropY.value = Math.max(-0.5, Math.min(0.5, dragStart.y + (event.clientY - dragStart.clientY) / size))
+}
+function startCropDrag(event) {
+  dragStart = { clientX: event.clientX, clientY: event.clientY, x: cropX.value, y: cropY.value }
+  event.currentTarget.setPointerCapture?.(event.pointerId)
+}
+async function applyCrop() {
+  const img = await new Promise((resolve, reject) => {
+    const el = new Image()
+    el.onload = () => resolve(el)
+    el.onerror = reject
+    el.src = rawPhoto.value
+  })
+  const S = 720
+  const scale = Math.max(S / img.naturalWidth, S / img.naturalHeight) * cropZoom.value
+  const dw = img.naturalWidth * scale
+  const dh = img.naturalHeight * scale
+  const clamp = (v, d) => Math.max(S - d, Math.min(0, v))
+  const dx = clamp((S - dw) / 2 + cropX.value * S, dw)
+  const dy = clamp((S - dh) / 2 + cropY.value * S, dh)
+  const canvas = document.createElement('canvas')
+  canvas.width = S
+  canvas.height = S
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, 0, S, S)
+  ctx.drawImage(img, dx, dy, dw, dh)
+  let q = 0.85
+  let dataUrl = canvas.toDataURL('image/jpeg', q)
+  while (dataUrl.length > 350_000 && q > 0.45) {
+    q -= 0.1
+    dataUrl = canvas.toDataURL('image/jpeg', q)
+  }
+  avatar.value = dataUrl
+  cropping.value = false
 }
 
 async function join() {
@@ -131,7 +182,20 @@ async function draw() {
       <p class="mt-1 text-center text-stone-600">{{ t('sessionInfo', { code, n: participants.length }) }}</p>
 
       <div class="mt-6 flex flex-col items-center">
-        <img v-if="avatar" :src="avatar" alt="" class="h-32 w-32 rounded-full object-cover object-top shadow ring-4 ring-amber-200" />
+        <template v-if="cropping">
+          <div class="relative h-48 w-48 touch-none select-none overflow-hidden rounded-full shadow ring-4 ring-amber-300"
+               @pointerdown="startCropDrag" @pointermove="onCropDrag" @pointerup="dragStart = null" @pointercancel="dragStart = null">
+            <img :src="rawPhoto" alt="" draggable="false" class="pointer-events-none h-full w-full object-cover"
+                 :style="{ transform: `translate(${cropX * 100}%, ${cropY * 100}%) scale(${cropZoom})` }" />
+          </div>
+          <p class="mt-2 text-center text-sm text-stone-600">{{ t('cropHint') }}</p>
+          <label class="mt-2 flex w-56 items-center gap-2 text-sm font-semibold text-stone-600">
+            {{ t('cropZoom') }}
+            <input v-model.number="cropZoom" type="range" min="1" max="3" step="0.05" class="flex-1 accent-amber-700" />
+          </label>
+          <button type="button" class="btn-primary mt-3" @click="applyCrop">{{ t('usePhoto') }}</button>
+        </template>
+        <img v-else-if="avatar" :src="avatar" alt="" class="h-32 w-32 rounded-full object-cover shadow ring-4 ring-amber-200" />
         <div v-else class="flex h-32 w-32 items-center justify-center rounded-full bg-stone-200 text-4xl">{{ photoLoading ? '⏳' : '📷' }}</div>
         <div class="mt-4 flex flex-wrap justify-center gap-2">
           <label class="btn-secondary cursor-pointer">
@@ -145,7 +209,8 @@ async function draw() {
         </div>
         <p v-if="photoLoading" class="mt-2 text-sm font-semibold text-amber-700">{{ t('photoLoading') }}</p>
         <p v-else-if="avatar" class="mt-2 text-sm font-semibold text-emerald-700">{{ t('photoReady') }}
-          <button type="button" class="ml-2 font-normal text-stone-500 underline" @click="avatar = ''">{{ t('removePhoto') }}</button>
+          <button v-if="rawPhoto" type="button" class="ml-2 font-normal text-stone-500 underline" @click="cropping = true">{{ t('adjustPhoto') }}</button>
+          <button type="button" class="ml-2 font-normal text-stone-500 underline" @click="avatar = ''; rawPhoto = ''">{{ t('removePhoto') }}</button>
         </p>
         <p class="mt-1 text-xs text-stone-500">{{ t('photoHint') }}</p>
       </div>
@@ -155,7 +220,7 @@ async function draw() {
         <input v-model="name" class="input" maxlength="80" :placeholder="t('namePlaceholder')" autocomplete="name" />
       </label>
       <p v-if="formError" class="mt-3 rounded-2xl bg-red-50 p-3 text-red-800">{{ formError }}</p>
-      <button class="btn-primary mt-5 w-full !py-4 text-lg" :disabled="joining || photoLoading || !name.trim()">
+      <button class="btn-primary mt-5 w-full !py-4 text-lg" :disabled="joining || photoLoading || cropping || !name.trim()">
         {{ joining ? t('registering') : t('registerMe') }}
       </button>
     </form>
