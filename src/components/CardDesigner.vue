@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import html2canvas from 'html2canvas'
 import { initials } from '../lib/image'
 import { lang, t } from '../lib/i18n'
@@ -29,13 +29,19 @@ const opt = reactive({
   portraitSize: 150, // px in the 400px-wide preview
   portraitZoom: 1,
   portraitX: 50, // object-position %
-  portraitY: 50,
+  portraitY: 30,
   nameSize: 30,
   verseSize: 19,
   textOffsetY: 0,
 })
 
 const verse = computed(() => localizeVerse(props.participant, lang.value))
+// Long verses must still fit the card: shrink text/portrait automatically.
+watch(verse, (v) => {
+  const len = v.text.length
+  opt.verseSize = len > 260 ? 15 : len > 200 ? 16 : len > 150 ? 17 : len > 110 ? 18 : 19
+  opt.portraitSize = len > 220 ? 110 : len > 160 ? 128 : 150
+}, { immediate: true })
 const theme = computed(() => themes.find((x) => x.id === opt.themeId))
 const themeName = (id) => t('themes')[id] ?? id
 const fontName = (id) => t('fonts')[id] ?? id
@@ -55,12 +61,21 @@ async function saveJpg() {
       backgroundColor: null,
       logging: false,
     })
-    const link = document.createElement('a')
-    link.download = `arsord-2027-${props.participant.name.trim().toLowerCase().replace(/\s+/g, '-')}.jpg`
-    link.href = canvas.toDataURL('image/jpeg', 0.92)
-    link.click()
-  } catch {
-    saveError.value = t('saveError')
+    const filename = `new-year-bible-verse-2027-${props.participant.name.trim().toLowerCase().replace(/\s+/g, '-')}.jpg`
+    const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.92))
+    const file = new File([blob], filename, { type: 'image/jpeg' })
+    // Phones: native share sheet (save to photos / share). Desktop: download.
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], title: t('cardTitle') })
+    } else {
+      const link = document.createElement('a')
+      link.download = filename
+      link.href = URL.createObjectURL(blob)
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 4000)
+    }
+  } catch (e) {
+    if (e?.name !== 'AbortError') saveError.value = t('saveError')
   } finally {
     saving.value = false
   }
@@ -96,7 +111,7 @@ async function saveJpg() {
             </div>
           </div>
 
-          <p class="mt-5 text-sm font-bold uppercase tracking-[0.3em]" :style="{ color: theme.accent }">{{ t('cardTitle') }}</p>
+          <p class="mt-5 text-[13px] font-bold uppercase tracking-[0.18em]" :style="{ color: theme.accent }">{{ t('cardTitle') }}</p>
           <h3 class="mt-1 font-bold leading-tight" :style="{ fontSize: opt.nameSize + 'px' }">{{ participant.name }}</h3>
 
           <div class="my-4 h-px w-24" :style="{ background: theme.accent }" />
