@@ -115,7 +115,7 @@ const messages = {
     nameSize: 'Namnets storlek',
     verseSize: 'Versens storlek',
     textHeight: 'Textens höjdläge',
-    themes: { sand: 'Varm sand', gold: 'Guld', midnight: 'Midnatt', nature: 'Naturgrön', minimal: 'Ljus minimalism', rose: 'Rosé', ocean: 'Hav', plum: 'Plommon', forest: 'Skog', sky: 'Himmel' },
+    themes: { sand: 'Varm sand', gold: 'Guld', midnight: 'Midnatt', nature: 'Naturgrön', minimal: 'Ljus minimalism', rose: 'Rosé', ocean: 'Hav', plum: 'Plommon', forest: 'Skog', sky: 'Himmel', sunrise: '🌅 Soluppgång', mountain: '⛰️ Berg', woods: '🌲 Skogsfoto', beach: '🏖️ Strand', flowers: '🌸 Blommor', stars: '✨ Stjärnhimmel' },
     fonts: { serif: 'Serif', sans: 'Sans-serif', hand: 'Handstil' },
   },
   en: {
@@ -216,7 +216,7 @@ const messages = {
     nameSize: 'Name size',
     verseSize: 'Verse size',
     textHeight: 'Text vertical position',
-    themes: { sand: 'Warm sand', gold: 'Gold', midnight: 'Midnight', nature: 'Nature green', minimal: 'Light minimalism', rose: 'Rosé', ocean: 'Ocean', plum: 'Plum', forest: 'Forest', sky: 'Sky' },
+    themes: { sand: 'Warm sand', gold: 'Gold', midnight: 'Midnight', nature: 'Nature green', minimal: 'Light minimalism', rose: 'Rosé', ocean: 'Ocean', plum: 'Plum', forest: 'Forest', sky: 'Sky', sunrise: '🌅 Sunrise', mountain: '⛰️ Mountains', woods: '🌲 Forest photo', beach: '🏖️ Beach', flowers: '🌸 Flowers', stars: '✨ Starry sky' },
     fonts: { serif: 'Serif', sans: 'Sans-serif', hand: 'Handwriting' },
   },
   zo: {
@@ -317,7 +317,7 @@ const messages = {
     nameSize: 'Min a lian',
     verseSize: 'Mun a lian',
     textHeight: 'Laimal omna a sang',
-    themes: { sand: 'Sehnel lum', gold: 'Kham', midnight: 'Zankim', nature: 'Gam hing', minimal: 'A siang a neu', rose: 'A san neu', ocean: 'Tuipi', plum: 'A dum san', forest: 'Gam', sky: 'Vantung' },
+    themes: { sand: 'Sehnel lum', gold: 'Kham', midnight: 'Zankim', nature: 'Gam hing', minimal: 'A siang a neu', rose: 'A san neu', ocean: 'Tuipi', plum: 'A dum san', forest: 'Gam', sky: 'Vantung', sunrise: '🌅 Ni suak', mountain: '⛰️ Mual', woods: '🌲 Gam lim', beach: '🏖️ Tuipi pang', flowers: '🌸 Pak', stars: '✨ Aksite' },
     fonts: { serif: 'Serif', sans: 'Sans-serif', hand: 'Khutgelh' },
   },
 }
