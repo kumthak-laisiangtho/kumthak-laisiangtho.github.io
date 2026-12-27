@@ -18,6 +18,12 @@ const themes = [
   { id: 'plum', name: 'Plommon', bg: 'linear-gradient(160deg,#2e1065 0%,#6d28d9 55%,#c084fc 100%)', ink: '#faf5ff', accent: '#e9d5ff', ring: 'rgba(233,213,255,.55)' },
   { id: 'forest', name: 'Skog', bg: 'linear-gradient(165deg,#052e16 0%,#166534 60%,#4ade80 100%)', ink: '#f0fdf4', accent: '#bbf7d0', ring: 'rgba(187,247,208,.5)' },
   { id: 'sky', name: 'Himmel', bg: 'linear-gradient(180deg,#e0f2fe 0%,#bae6fd 55%,#fef9c3 100%)', ink: '#0c2d48', accent: '#0284c7', ring: 'rgba(2,132,199,.4)' },
+  { id: 'sunrise', bg: "linear-gradient(180deg,rgba(60,30,0,.25),rgba(60,30,0,.55)), url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=900&q=80&auto=format&fit=crop') center/cover", ink: '#fffbeb', accent: '#fde68a', ring: 'rgba(255,255,255,.55)' },
+  { id: 'mountain', bg: "linear-gradient(180deg,rgba(10,25,40,.20),rgba(10,25,40,.55)), url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=900&q=80&auto=format&fit=crop') center/cover", ink: '#ffffff', accent: '#bae6fd', ring: 'rgba(255,255,255,.55)' },
+  { id: 'woods', bg: "linear-gradient(180deg,rgba(5,35,15,.25),rgba(5,35,15,.60)), url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900&q=80&auto=format&fit=crop') center/cover", ink: '#f0fdf4', accent: '#bbf7d0', ring: 'rgba(255,255,255,.55)' },
+  { id: 'beach', bg: "linear-gradient(180deg,rgba(0,60,90,.15),rgba(0,60,90,.50)), url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&q=80&auto=format&fit=crop') center/cover", ink: '#ffffff', accent: '#e0f2fe', ring: 'rgba(255,255,255,.55)' },
+  { id: 'flowers', bg: "linear-gradient(180deg,rgba(80,10,40,.20),rgba(80,10,40,.50)), url('https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=900&q=80&auto=format&fit=crop') center/cover", ink: '#fff1f2', accent: '#fbcfe8', ring: 'rgba(255,255,255,.55)' },
+  { id: 'stars', bg: "linear-gradient(180deg,rgba(5,10,35,.25),rgba(5,10,35,.55)), url('https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900&q=80&auto=format&fit=crop') center/cover", ink: '#eef2ff', accent: '#c7d2fe', ring: 'rgba(255,255,255,.55)' },
 ]
 const designs = ['classic', 'arch', 'frame', 'banner']
 const fonts = [
@@ -105,12 +111,13 @@ async function saveJpg() {
 
         <div class="relative flex h-full flex-col items-center px-7 pb-6 pt-10 text-center"
              :style="{ transform: `translateY(${opt.textOffsetY}px)` }">
-          <div class="shrink-0 overflow-hidden shadow-xl ring-4"
+          <div class="shrink-0 overflow-hidden"
                :style="{
                  width: opt.design === 'banner' ? '100%' : opt.portraitSize + 'px',
                  height: (opt.design === 'banner' ? Math.round(opt.portraitSize * 1.15) : opt.design === 'arch' ? Math.round(opt.portraitSize * 1.25) : opt.portraitSize) + 'px',
                  borderRadius: opt.design === 'banner' ? '20px' : opt.design === 'arch' ? '9999px 9999px 24px 24px' : opt.shape === 'circle' ? '9999px' : '28px',
-                 '--tw-ring-color': theme.ring,
+                 border: '3px solid rgba(255,255,255,.9)',
+                 boxShadow: '0 10px 30px rgba(0,0,0,.28)',
                }">
             <img v-if="participant.avatar_url" :src="participant.avatar_url" :alt="participant.name"
                  class="h-full w-full object-cover"
