@@ -134,10 +134,13 @@ function remove(p) {
               <button v-if="session.status === 'lobby'" class="btn-primary" :disabled="busy || !participants.length" @click="startDrawing">
                 {{ t('startDrawing') }}
               </button>
-              <button v-if="session.status === 'drawing'" class="btn-primary text-lg" :disabled="busy" @click="nextPerson">
+              <button v-if="allDrawn && session.status !== 'finished'" class="btn-primary text-lg" :disabled="busy" @click="finish">
+                {{ t('finishSession') }} 🎉
+              </button>
+              <button v-else-if="session.status === 'drawing'" class="btn-primary text-lg" :disabled="busy" @click="nextPerson">
                 {{ t('nextPerson') }}
               </button>
-              <button v-if="session.status === 'drawing'" class="btn-secondary" :disabled="busy" @click="finish">{{ t('finish') }}</button>
+              <button v-if="session.status === 'drawing' && !allDrawn" class="btn-secondary" :disabled="busy" @click="finish">{{ t('finish') }}</button>
               <button v-if="session.status !== 'lobby'" class="btn-secondary" :disabled="busy" @click="backToLobby">{{ t('backToLobby') }}</button>
             </div>
             <p v-if="actionError" class="mt-3 rounded-2xl bg-red-50 p-3 text-red-800">{{ actionError }}</p>
