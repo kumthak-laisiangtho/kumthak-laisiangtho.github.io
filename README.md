@@ -1,4 +1,4 @@
-# New Year Bible Verses for 2027 / 2027 Ading Laisiangtho Munte / Nytt År Bibel Verser för 2027
+# 2027 New Year Bible Verse For You / 2027 Nang Ading Kumthak Laisiangtho Mun / 2027 Nytt År Bibel Vers För Dig
 
 Realtidsapp för att lotta ut årsord/bibelverser för 2027. Admin skapar en
 session med kod + QR-kod, deltagarna registrerar sig själva med namn och
