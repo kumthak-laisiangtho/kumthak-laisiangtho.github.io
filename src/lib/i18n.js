@@ -18,7 +18,7 @@ export function setLang(id) {
 
 const messages = {
   sv: {
-    appTitle: 'Nytt År Bible Verser för 2027',
+    appTitle: 'Nytt År Bibel Verser för 2027',
     tagline: 'Lotta • Ta emot • Spara ditt minneskort',
     notConfigured: 'Supabase är inte konfigurerat ännu',
     heroKicker: 'Nyår • Hopp • Välsignelse',
@@ -90,7 +90,7 @@ const messages = {
     pressDraw: 'Tryck på ”Slumpa mitt årsord” på din enhet ✨',
     thanksTonight: 'Tack för i kväll! 🎉',
     drawnOf: '{d} av {n} har fått sitt årsord för 2027.',
-    cardTitle: 'Nytt År Bible Verser för 2027',
+    cardTitle: 'Nytt År Bibel Verser för 2027',
     saveJpg: 'Spara min bild (JPG)',
     creatingImage: 'Skapar bild…',
     saveError: 'Kunde inte skapa bilden. Prova igen, eller ta en skärmbild av kortet.',
