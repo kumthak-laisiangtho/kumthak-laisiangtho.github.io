@@ -105,8 +105,8 @@ async function saveJpg() {
         <!-- subtle ornament -->
         <div v-if="opt.design !== 'banner'" class="pointer-events-none absolute inset-3 rounded-[22px] border" :style="{ borderColor: theme.ring }" />
         <div v-if="opt.design === 'frame'" class="pointer-events-none absolute inset-5 rounded-[18px] border-2" :style="{ borderColor: theme.ring }" />
-        <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-25" :style="{ background: theme.accent }" />
-        <div class="pointer-events-none absolute -bottom-20 -left-16 h-52 w-52 rounded-full opacity-20" :style="{ background: theme.accent }" />
+        <div v-if="!theme.bg.includes('url(')" class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-25" :style="{ background: theme.accent }" />
+        <div v-if="!theme.bg.includes('url(')" class="pointer-events-none absolute -bottom-20 -left-16 h-52 w-52 rounded-full opacity-20" :style="{ background: theme.accent }" />
         <p class="absolute left-0 right-0 top-6 text-center text-xs font-bold uppercase tracking-[0.35em]" :style="{ color: theme.accent }">✦ ✦ ✦</p>
 
         <div class="relative flex h-full flex-col items-center px-7 pb-6 pt-10 text-center"
