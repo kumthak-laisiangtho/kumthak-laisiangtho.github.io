@@ -6,7 +6,7 @@ import { lang, languages, setLang, t } from './lib/i18n'
 <template>
   <div class="min-h-screen">
     <header class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-      <RouterLink to="/" class="font-serif text-2xl font-bold tracking-tight">Årsord <span class="text-amber-700">2027</span></RouterLink>
+      <RouterLink to="/" class="font-serif text-lg font-bold tracking-tight sm:text-2xl">{{ t('appTitle') }}</RouterLink>
       <div class="flex items-center gap-3">
         <span class="hidden text-sm text-stone-500 lg:block">{{ t('tagline') }}</span>
         <nav class="flex rounded-full bg-white p-1 shadow-sm ring-1 ring-stone-200" aria-label="Language">
