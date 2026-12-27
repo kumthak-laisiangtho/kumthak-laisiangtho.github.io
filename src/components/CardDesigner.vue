@@ -30,7 +30,7 @@ const opt = reactive({
   portraitZoom: 1,
   portraitX: 50, // object-position %
   portraitY: 30,
-  nameSize: 30,
+  nameSize: 26,
   verseSize: 19,
   textOffsetY: 0,
 })
@@ -39,8 +39,8 @@ const verse = computed(() => localizeVerse(props.participant, lang.value))
 // Long verses must still fit the card: shrink text/portrait automatically.
 watch(verse, (v) => {
   const len = v.text.length
-  opt.verseSize = len > 260 ? 15 : len > 200 ? 16 : len > 150 ? 17 : len > 110 ? 18 : 19
-  opt.portraitSize = len > 220 ? 110 : len > 160 ? 128 : 150
+  opt.verseSize = len > 240 ? 14.5 : len > 190 ? 15.5 : len > 140 ? 16.5 : len > 100 ? 17.5 : 18.5
+  opt.portraitSize = len > 200 ? 100 : len > 140 ? 115 : 132
 }, { immediate: true })
 const theme = computed(() => themes.find((x) => x.id === opt.themeId))
 const themeName = (id) => t('themes')[id] ?? id
@@ -94,7 +94,7 @@ async function saveJpg() {
         <div class="pointer-events-none absolute -bottom-20 -left-16 h-52 w-52 rounded-full opacity-20" :style="{ background: theme.accent }" />
         <p class="absolute left-0 right-0 top-6 text-center text-xs font-bold uppercase tracking-[0.35em]" :style="{ color: theme.accent }">✦ ✦ ✦</p>
 
-        <div class="relative flex h-full flex-col items-center px-8 pb-8 pt-12 text-center"
+        <div class="relative flex h-full flex-col items-center px-7 pb-6 pt-10 text-center"
              :style="{ transform: `translateY(${opt.textOffsetY}px)` }">
           <div class="shrink-0 overflow-hidden shadow-xl ring-4"
                :style="{
@@ -111,13 +111,13 @@ async function saveJpg() {
             </div>
           </div>
 
-          <p class="mt-5 text-[13px] font-bold uppercase tracking-[0.18em]" :style="{ color: theme.accent }">{{ t('cardTitle') }}</p>
+          <p class="mt-4 whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.14em]" :style="{ color: theme.accent }">{{ t('cardTitle') }}</p>
           <h3 class="mt-1 font-bold leading-tight" :style="{ fontSize: opt.nameSize + 'px' }">{{ participant.name }}</h3>
 
-          <div class="my-4 h-px w-24" :style="{ background: theme.accent }" />
+          <div class="my-3 h-px w-24" :style="{ background: theme.accent }" />
 
           <p class="leading-snug" :style="{ fontSize: opt.verseSize + 'px' }">”{{ verse.text }}”</p>
-          <p class="mt-3 text-sm font-semibold uppercase tracking-widest" :style="{ color: theme.accent }">{{ verse.ref }} · {{ verseVersions[lang] }}</p>
+          <p class="mt-2.5 text-[13px] font-semibold uppercase tracking-widest" :style="{ color: theme.accent }">{{ verse.ref }} · {{ verseVersions[lang] }}</p>
         </div>
       </div>
 
