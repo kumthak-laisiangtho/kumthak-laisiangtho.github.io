@@ -13,7 +13,13 @@ const themes = [
   { id: 'midnight', name: 'Midnatt', bg: 'linear-gradient(165deg,#0b1026 0%,#1b2450 60%,#33407e 100%)', ink: '#eef1ff', accent: '#c7d2fe', ring: 'rgba(199,210,254,.55)' },
   { id: 'nature', name: 'Naturgrön', bg: 'linear-gradient(160deg,#eef6ec 0%,#cfe5c8 55%,#93bd8b 100%)', ink: '#213d24', accent: '#4d7c4f', ring: 'rgba(77,124,79,.45)' },
   { id: 'minimal', name: 'Ljus minimalism', bg: 'linear-gradient(180deg,#ffffff 0%,#f4f4f5 100%)', ink: '#27272a', accent: '#a1a1aa', ring: 'rgba(39,39,42,.18)' },
+  { id: 'rose', name: 'Rosé', bg: 'linear-gradient(160deg,#fff1f2 0%,#fbcfe8 55%,#f9a8d4 100%)', ink: '#500724', accent: '#be185d', ring: 'rgba(190,24,93,.4)' },
+  { id: 'ocean', name: 'Hav', bg: 'linear-gradient(165deg,#082f49 0%,#0369a1 60%,#38bdf8 100%)', ink: '#f0f9ff', accent: '#bae6fd', ring: 'rgba(186,230,253,.55)' },
+  { id: 'plum', name: 'Plommon', bg: 'linear-gradient(160deg,#2e1065 0%,#6d28d9 55%,#c084fc 100%)', ink: '#faf5ff', accent: '#e9d5ff', ring: 'rgba(233,213,255,.55)' },
+  { id: 'forest', name: 'Skog', bg: 'linear-gradient(165deg,#052e16 0%,#166534 60%,#4ade80 100%)', ink: '#f0fdf4', accent: '#bbf7d0', ring: 'rgba(187,247,208,.5)' },
+  { id: 'sky', name: 'Himmel', bg: 'linear-gradient(180deg,#e0f2fe 0%,#bae6fd 55%,#fef9c3 100%)', ink: '#0c2d48', accent: '#0284c7', ring: 'rgba(2,132,199,.4)' },
 ]
+const designs = ['classic', 'arch', 'frame', 'banner']
 const fonts = [
   { id: 'serif', name: 'Serif', family: '"Playfair Display", Georgia, serif' },
   { id: 'sans', name: 'Sans-serif', family: 'Inter, system-ui, sans-serif' },
@@ -23,6 +29,7 @@ const colors = ['#ffffff', '#fff8e6', '#4a3419', '#27272a', '#b07d2b', '#7c2d12'
 
 const opt = reactive({
   themeId: 'sand',
+  design: 'classic',
   fontId: 'serif',
   textColor: '', // empty = theme ink
   shape: 'circle', // circle | rounded
@@ -44,6 +51,7 @@ watch(verse, (v) => {
 }, { immediate: true })
 const theme = computed(() => themes.find((x) => x.id === opt.themeId))
 const themeName = (id) => t('themes')[id] ?? id
+const designName = (id) => t('designs')[id] ?? id
 const fontName = (id) => t('fonts')[id] ?? id
 const font = computed(() => fonts.find((f) => f.id === opt.fontId))
 const ink = computed(() => opt.textColor || theme.value.ink)
@@ -89,7 +97,8 @@ async function saveJpg() {
       <div ref="cardRef" class="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] shadow-2xl"
            :style="{ background: theme.bg, color: ink, fontFamily: font.family }">
         <!-- subtle ornament -->
-        <div class="pointer-events-none absolute inset-3 rounded-[22px] border" :style="{ borderColor: theme.ring }" />
+        <div v-if="opt.design !== 'banner'" class="pointer-events-none absolute inset-3 rounded-[22px] border" :style="{ borderColor: theme.ring }" />
+        <div v-if="opt.design === 'frame'" class="pointer-events-none absolute inset-5 rounded-[18px] border-2" :style="{ borderColor: theme.ring }" />
         <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-25" :style="{ background: theme.accent }" />
         <div class="pointer-events-none absolute -bottom-20 -left-16 h-52 w-52 rounded-full opacity-20" :style="{ background: theme.accent }" />
         <p class="absolute left-0 right-0 top-6 text-center text-xs font-bold uppercase tracking-[0.35em]" :style="{ color: theme.accent }">✦ ✦ ✦</p>
@@ -98,8 +107,9 @@ async function saveJpg() {
              :style="{ transform: `translateY(${opt.textOffsetY}px)` }">
           <div class="shrink-0 overflow-hidden shadow-xl ring-4"
                :style="{
-                 width: opt.portraitSize + 'px', height: opt.portraitSize + 'px',
-                 borderRadius: opt.shape === 'circle' ? '9999px' : '28px',
+                 width: opt.design === 'banner' ? '100%' : opt.portraitSize + 'px',
+                 height: (opt.design === 'banner' ? Math.round(opt.portraitSize * 1.15) : opt.design === 'arch' ? Math.round(opt.portraitSize * 1.25) : opt.portraitSize) + 'px',
+                 borderRadius: opt.design === 'banner' ? '20px' : opt.design === 'arch' ? '9999px 9999px 24px 24px' : opt.shape === 'circle' ? '9999px' : '28px',
                  '--tw-ring-color': theme.ring,
                }">
             <img v-if="participant.avatar_url" :src="participant.avatar_url" :alt="participant.name"
@@ -129,6 +139,14 @@ async function saveJpg() {
 
     <!-- Controls -->
     <div class="card space-y-6">
+      <div>
+        <p class="label">{{ t('design') }}</p>
+        <div class="flex flex-wrap gap-2">
+          <button v-for="d in designs" :key="d" class="btn-secondary !px-3 !py-2 text-sm"
+                  :class="{ '!bg-stone-900 !text-white': opt.design === d }"
+                  @click="opt.design = d">{{ designName(d) }}</button>
+        </div>
+      </div>
       <div>
         <p class="label">{{ t('theme') }}</p>
         <div class="flex flex-wrap gap-2">
