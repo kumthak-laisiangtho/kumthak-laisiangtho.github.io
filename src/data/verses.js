@@ -1018,5 +1018,7 @@ export const verses = [
 export function localizeVerse(participant, lang) {
   const verse = verses.find((v) => v.id === participant?.verse_ref)
   if (!verse) return { text: participant?.verse_text ?? '', ref: participant?.verse_ref ?? '' }
-  return { text: verse.text[lang] ?? verse.text.sv, ref: verse.ref[lang] ?? verse.ref.sv }
+  const raw = verse.text[lang] ?? verse.text.sv
+  // Some translations include their own quote marks; the UI adds its own.
+  return { text: raw.replace(/^[“”"']+/, '').replace(/[“”"']+$/, ''), ref: verse.ref[lang] ?? verse.ref.sv }
 }
