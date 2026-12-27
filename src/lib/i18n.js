@@ -210,7 +210,7 @@ const messages = {
     notConfigured: 'Supabase a kipan nailo hi',
     heroKicker: 'Kumthak • Lametna • Thupha',
     appTitle: '2027 Ading Laisiangtho Munte',
-    heroTitle: '2027 a ding na Laisiangtho thu in hong ngak hi',
+    heroTitle: '2027 a ding na Laisiangtho mun in hong ngak hi',
     heroText: 'Admin in session khat bawl a, mi khempeuh min leh lim tawh ki-at uh a, tua ciangin mi khatciat in amau Laisiangtho thu aih uh a, amau laikhak a zep uh hi.',
     admin: 'Admin',
     adminText: 'Session khat bawl inla, link ahih kei leh QR code pen pawlpi tungah hawm in. A kizom dan nang in na uk hi.',
