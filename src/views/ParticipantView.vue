@@ -28,6 +28,7 @@ const name = ref('')
 const avatar = ref('')
 const joining = ref(false)
 const formError = ref('')
+const photoLoading = ref(false)
 
 const drawing = ref(false)
 const revealed = ref(false)
@@ -50,12 +51,16 @@ function goToCode() {
 
 async function onPhoto(event) {
   const file = event.target.files?.[0]
+  event.target.value = '' // allow picking the same file again
   if (!file) return
   formError.value = ''
+  photoLoading.value = true
   try {
     avatar.value = await compressImage(file)
   } catch (e) {
-    formError.value = e.message
+    formError.value = e.message === 'photo-heic' ? t('photoHeic') : t('photoError')
+  } finally {
+    photoLoading.value = false
   }
 }
 
@@ -126,18 +131,22 @@ async function draw() {
       <p class="mt-1 text-center text-stone-600">{{ t('sessionInfo', { code, n: participants.length }) }}</p>
 
       <div class="mt-6 flex flex-col items-center">
-        <img v-if="avatar" :src="avatar" alt="Din porträttbild" class="h-32 w-32 rounded-full object-cover shadow ring-4 ring-amber-200" />
-        <div v-else class="flex h-32 w-32 items-center justify-center rounded-full bg-stone-200 text-4xl">📷</div>
+        <img v-if="avatar" :src="avatar" alt="" class="h-32 w-32 rounded-full object-cover object-top shadow ring-4 ring-amber-200" />
+        <div v-else class="flex h-32 w-32 items-center justify-center rounded-full bg-stone-200 text-4xl">{{ photoLoading ? '⏳' : '📷' }}</div>
         <div class="mt-4 flex flex-wrap justify-center gap-2">
           <label class="btn-secondary cursor-pointer">
             {{ avatar ? t('changePhoto') : t('uploadPortrait') }}
-            <input type="file" accept="image/*" class="hidden" @change="onPhoto" />
+            <input type="file" accept="image/*,.heic,.heif" class="hidden" @change="onPhoto" />
           </label>
           <label class="btn-secondary cursor-pointer">
             {{ t('takeSelfie') }}
-            <input type="file" accept="image/*" capture="user" class="hidden" @change="onPhoto" />
+            <input type="file" accept="image/*,.heic,.heif" capture="user" class="hidden" @change="onPhoto" />
           </label>
         </div>
+        <p v-if="photoLoading" class="mt-2 text-sm font-semibold text-amber-700">{{ t('photoLoading') }}</p>
+        <p v-else-if="avatar" class="mt-2 text-sm font-semibold text-emerald-700">{{ t('photoReady') }}
+          <button type="button" class="ml-2 font-normal text-stone-500 underline" @click="avatar = ''">{{ t('removePhoto') }}</button>
+        </p>
         <p class="mt-1 text-xs text-stone-500">{{ t('photoHint') }}</p>
       </div>
 
@@ -146,7 +155,7 @@ async function draw() {
         <input v-model="name" class="input" maxlength="80" :placeholder="t('namePlaceholder')" autocomplete="name" />
       </label>
       <p v-if="formError" class="mt-3 rounded-2xl bg-red-50 p-3 text-red-800">{{ formError }}</p>
-      <button class="btn-primary mt-5 w-full !py-4 text-lg" :disabled="joining || !name.trim()">
+      <button class="btn-primary mt-5 w-full !py-4 text-lg" :disabled="joining || photoLoading || !name.trim()">
         {{ joining ? t('registering') : t('registerMe') }}
       </button>
     </form>
