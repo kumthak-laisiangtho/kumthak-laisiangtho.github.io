@@ -267,7 +267,7 @@ const messages = {
     nowTurn: 'Tulaitak:',
     hasDrawnRef: 'Laisiangtho mun ngah khin: {ref}',
     waitingDraw: 'Ama device ah sawk ding ngak laitak…',
-    allDrawn: 'Mi khempeuh in amau mun laisiangtho mun ngah khin uh hi 🎉',
+    allDrawn: 'Mi khempeuh in amau laisiangtho mun ngah khin uh hi 🎉',
     startDrawing: 'Laisiangtho mun sawk ta in',
     nextPerson: 'Midang →',
     finish: 'Khak in', finishSession: 'Session khak in',
