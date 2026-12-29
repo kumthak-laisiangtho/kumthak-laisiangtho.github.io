@@ -64,6 +64,9 @@ const nextPerson = () =>
     }
   })
 
+const setDisplayLang = (seconds) =>
+  run(() => updateSession(session.value.id, { display_lang_seconds: seconds }))
+
 const finish = () => run(() => updateSession(session.value.id, { status: 'finished', current_participant_id: null }))
 const backToLobby = () => run(() => updateSession(session.value.id, { status: 'lobby', current_participant_id: null }))
 
@@ -142,6 +145,16 @@ function remove(p) {
               </button>
               <button v-if="session.status === 'drawing' && !allDrawn" class="btn-secondary" :disabled="busy" @click="finish">{{ t('finish') }}</button>
               <button v-if="session.status === 'drawing'" class="btn-secondary" :disabled="busy" @click="backToLobby">{{ t('backToLobby') }}</button>
+            </div>
+            <div class="mt-5 rounded-2xl bg-stone-50 p-4">
+              <p class="label">🖥️ {{ t('displayLang') }}</p>
+              <div class="flex flex-wrap gap-2">
+                <button v-for="s in [0, 5, 10, 15, 30, 60]" :key="s" class="btn-secondary !px-3 !py-2 text-sm"
+                        :class="{ '!bg-stone-900 !text-white': (session.display_lang_seconds ?? 10) === s }"
+                        :disabled="busy" @click="setDisplayLang(s)">
+                  {{ s === 0 ? t('displayLangOff') : t('displayLangSeconds', { s }) }}
+                </button>
+              </div>
             </div>
             <p v-if="session.status === 'finished'" class="mt-4 rounded-2xl bg-stone-100 p-3 font-semibold text-stone-700">🔒 {{ t('sessionClosedAdmin') }}</p>
             <p v-if="actionError" class="mt-3 rounded-2xl bg-red-50 p-3 text-red-800">{{ actionError }}</p>
