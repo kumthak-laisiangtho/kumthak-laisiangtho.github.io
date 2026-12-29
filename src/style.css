@@ -15,3 +15,28 @@ body { @apply bg-stone-100 text-stone-900 antialiased; }
 @keyframes reveal { from { opacity: 0; transform: translateY(14px) scale(.98) } to { opacity: 1; transform: none } }
 .animate-reveal { animation: reveal .6s ease both; }
 @keyframes shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+
+/* Animated app background: slow warm gradient + drifting light orbs + twinkles */
+.animated-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden;
+  background: linear-gradient(130deg, #fdf6e9, #f7e7c8, #e8f0e4, #e3ecf7, #f9e8ef, #fdf6e9);
+  background-size: 300% 300%; animation: bgShift 36s ease infinite; }
+@keyframes bgShift { 0%,100% { background-position: 0% 40% } 50% { background-position: 100% 60% } }
+.animated-bg .orb { position: absolute; border-radius: 9999px; filter: blur(50px); opacity: .55; }
+.animated-bg .orb-1 { width: 420px; height: 420px; left: -120px; top: -120px; background: #f6c453; animation: drift1 26s ease-in-out infinite alternate; }
+.animated-bg .orb-2 { width: 380px; height: 380px; right: -100px; top: 18%; background: #93c5fd; animation: drift2 32s ease-in-out infinite alternate; }
+.animated-bg .orb-3 { width: 340px; height: 340px; left: 32%; bottom: -160px; background: #f9a8d4; animation: drift1 38s ease-in-out infinite alternate-reverse; }
+@keyframes drift1 { from { transform: translate(0,0) scale(1) } to { transform: translate(90px,70px) scale(1.15) } }
+@keyframes drift2 { from { transform: translate(0,0) scale(1.1) } to { transform: translate(-80px,90px) scale(.95) } }
+.animated-bg .twinkles { position: absolute; inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 12% 22%, rgba(176,125,43,.8), transparent 60%),
+    radial-gradient(1.6px 1.6px at 78% 14%, rgba(176,125,43,.7), transparent 60%),
+    radial-gradient(2.2px 2.2px at 64% 68%, rgba(190,24,93,.55), transparent 60%),
+    radial-gradient(1.6px 1.6px at 28% 82%, rgba(2,132,199,.6), transparent 60%),
+    radial-gradient(2px 2px at 90% 48%, rgba(176,125,43,.65), transparent 60%),
+    radial-gradient(1.5px 1.5px at 44% 38%, rgba(77,124,79,.6), transparent 60%);
+  animation: twinkle 4.5s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: .35 } to { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) {
+  .animated-bg, .animated-bg .orb, .animated-bg .twinkles { animation: none; }
+}
