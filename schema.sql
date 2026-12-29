@@ -9,6 +9,7 @@ create table if not exists public.sessions (
   status text not null default 'lobby'
     check (status in ('lobby', 'drawing', 'finished')),
   current_participant_id uuid,
+  display_lang_seconds integer not null default 10,
   created_at timestamptz not null default now()
 );
 
