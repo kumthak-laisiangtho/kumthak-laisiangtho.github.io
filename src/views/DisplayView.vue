@@ -1,10 +1,10 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import QRCode from 'qrcode'
 import Avatar from '../components/Avatar.vue'
 import { useSession } from '../composables/useSession'
 import { joinUrl } from '../lib/api'
-import { lang, t } from '../lib/i18n'
+import { lang, languages, setLang, t } from '../lib/i18n'
 import { localizeVerse, verseVersions } from '../data/verses'
 
 const props = defineProps({ code: { type: String, required: true } })
@@ -12,8 +12,22 @@ const code = props.code.toUpperCase()
 const { session, participants, current, drawnCount, loading, error, start } = useSession(code)
 const qr = ref('')
 
+let rotateTimer = null
+function applyRotation() {
+  clearInterval(rotateTimer)
+  const seconds = session.value?.display_lang_seconds ?? 10
+  if (!seconds) return // 0 = off, admin controls it
+  rotateTimer = setInterval(() => {
+    const idx = languages.findIndex((l) => l.id === lang.value)
+    setLang(languages[(idx + 1) % languages.length].id)
+  }, seconds * 1000)
+}
+watch(() => session.value?.display_lang_seconds, applyRotation)
+onUnmounted(() => clearInterval(rotateTimer))
+
 onMounted(async () => {
   await start()
+  applyRotation()
   qr.value = await QRCode.toDataURL(joinUrl(code), { width: 420, margin: 2 })
 })
 </script>
