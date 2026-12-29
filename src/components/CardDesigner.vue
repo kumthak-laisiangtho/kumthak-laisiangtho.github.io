@@ -25,7 +25,7 @@ const themes = [
   { id: 'flowers', bg: "linear-gradient(180deg,rgba(80,10,40,.20),rgba(80,10,40,.50)), url('https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=900&q=80&auto=format&fit=crop') center/cover", ink: '#fff1f2', accent: '#fbcfe8', ring: 'rgba(255,255,255,.55)' },
   { id: 'stars', bg: "linear-gradient(180deg,rgba(5,10,35,.25),rgba(5,10,35,.55)), url('https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900&q=80&auto=format&fit=crop') center/cover", ink: '#eef2ff', accent: '#c7d2fe', ring: 'rgba(255,255,255,.55)' },
 ]
-const designs = ['classic', 'arch', 'frame', 'banner']
+const designs = ['classic', 'arch', 'frame', 'banner', 'side', 'polaroid', 'minimal']
 const fonts = [
   { id: 'serif', name: 'Serif', family: '"Playfair Display", Georgia, serif' },
   { id: 'sans', name: 'Sans-serif', family: 'Inter, system-ui, sans-serif' },
@@ -36,6 +36,7 @@ const colors = ['#ffffff', '#fff8e6', '#4a3419', '#27272a', '#b07d2b', '#7c2d12'
 const opt = reactive({
   themeId: 'sand',
   design: 'classic',
+  orientation: 'portrait',
   fontId: 'serif',
   textColor: '', // empty = theme ink
   shape: 'circle', // circle | rounded
@@ -99,23 +100,24 @@ async function saveJpg() {
 <template>
   <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,440px)_1fr]">
     <!-- Live preview (this exact node becomes the JPG) -->
-    <div class="mx-auto w-full max-w-[400px]">
-      <div ref="cardRef" class="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] shadow-2xl"
+    <div class="mx-auto w-full" :class="opt.orientation === 'landscape' ? 'max-w-[520px]' : 'max-w-[400px]'">
+      <div ref="cardRef" class="relative w-full overflow-hidden rounded-[28px] shadow-2xl" :class="opt.orientation === 'landscape' ? 'aspect-[5/4]' : 'aspect-[4/5]'"
            :style="{ background: theme.bg, color: ink, fontFamily: font.family }">
         <!-- subtle ornament -->
-        <div v-if="opt.design !== 'banner'" class="pointer-events-none absolute inset-3 rounded-[22px] border" :style="{ borderColor: theme.ring }" />
+        <div v-if="!['banner','minimal','polaroid'].includes(opt.design)" class="pointer-events-none absolute inset-3 rounded-[22px] border" :style="{ borderColor: theme.ring }" />
         <div v-if="opt.design === 'frame'" class="pointer-events-none absolute inset-5 rounded-[18px] border-2" :style="{ borderColor: theme.ring }" />
         <div v-if="!theme.bg.includes('url(')" class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-25" :style="{ background: theme.accent }" />
         <div v-if="!theme.bg.includes('url(')" class="pointer-events-none absolute -bottom-20 -left-16 h-52 w-52 rounded-full opacity-20" :style="{ background: theme.accent }" />
-        <p class="absolute left-0 right-0 top-6 text-center text-xs font-bold uppercase tracking-[0.35em]" :style="{ color: theme.accent }">✦ ✦ ✦</p>
+        <p v-if="opt.design !== 'minimal'" class="absolute left-0 right-0 top-6 text-center text-xs font-bold uppercase tracking-[0.35em]" :style="{ color: theme.accent }">✦ ✦ ✦</p>
 
-        <div class="relative flex h-full flex-col items-center px-7 pb-6 pt-10 text-center"
-             :style="{ transform: `translateY(${opt.textOffsetY}px)` }">
+        <div class="relative flex h-full items-center px-7 pb-6 pt-10"
+             :class="opt.design === 'side' || opt.orientation === 'landscape' ? 'flex-row gap-5 text-left' : 'flex-col text-center'"
+             :style="opt.design === 'polaroid' ? { background: 'rgba(255,255,255,.92)', margin: '14px', borderRadius: '10px', color: '#27272a', transform: `translateY(${opt.textOffsetY}px)` } : { transform: `translateY(${opt.textOffsetY}px)` }">
           <div class="shrink-0 overflow-hidden"
                :style="{
                  width: opt.design === 'banner' ? '100%' : opt.portraitSize + 'px',
                  height: (opt.design === 'banner' ? Math.round(opt.portraitSize * 1.15) : opt.design === 'arch' ? Math.round(opt.portraitSize * 1.25) : opt.portraitSize) + 'px',
-                 borderRadius: opt.design === 'banner' ? '20px' : opt.design === 'arch' ? '9999px 9999px 24px 24px' : opt.shape === 'circle' ? '9999px' : '28px',
+                 borderRadius: opt.design === 'banner' ? '20px' : opt.design === 'polaroid' ? '6px' : opt.design === 'arch' ? '9999px 9999px 24px 24px' : opt.shape === 'circle' ? '9999px' : '28px',
                  border: '3px solid rgba(255,255,255,.9)',
                  boxShadow: '0 10px 30px rgba(0,0,0,.28)',
                }">
@@ -128,13 +130,15 @@ async function saveJpg() {
             </div>
           </div>
 
+          <div class="min-w-0 flex-1">
           <p class="mt-4 whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.14em]" :style="{ color: theme.accent }">{{ t('cardTitle') }}</p>
           <h3 class="mt-1 font-bold leading-tight" :style="{ fontSize: opt.nameSize + 'px' }">{{ participant.name }}</h3>
 
-          <div class="my-3 h-px w-24" :style="{ background: theme.accent }" />
+          <div class="my-3 h-px w-24" :class="opt.design === 'side' || opt.orientation === 'landscape' ? '' : 'mx-auto'" :style="{ background: theme.accent }" />
 
           <p class="leading-snug" :style="{ fontSize: opt.verseSize + 'px' }">”{{ verse.text }}”</p>
           <p class="mt-2.5 text-[13px] font-semibold uppercase tracking-widest" :style="{ color: theme.accent }">{{ verse.ref }} · {{ verseVersions[lang] }}</p>
+          </div>
         </div>
       </div>
 
@@ -152,6 +156,13 @@ async function saveJpg() {
           <button v-for="d in designs" :key="d" class="btn-secondary !px-3 !py-2 text-sm"
                   :class="{ '!bg-stone-900 !text-white': opt.design === d }"
                   @click="opt.design = d">{{ designName(d) }}</button>
+        </div>
+      </div>
+      <div>
+        <p class="label">{{ t('orientation') }}</p>
+        <div class="flex gap-2">
+          <button class="btn-secondary flex-1" :class="{ '!bg-stone-900 !text-white': opt.orientation === 'portrait' }" @click="opt.orientation = 'portrait'">▯ {{ t('portrait') }}</button>
+          <button class="btn-secondary flex-1" :class="{ '!bg-stone-900 !text-white': opt.orientation === 'landscape' }" @click="opt.orientation = 'landscape'">▭ {{ t('landscape') }}</button>
         </div>
       </div>
       <div>
