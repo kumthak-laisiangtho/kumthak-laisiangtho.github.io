@@ -72,3 +72,4 @@ input[type="color"] { background: transparent; }
 @media (max-width: 640px) {
   .animated-bg::after { width: 46px; height: 46px; right: 4%; top: 64px; }
 }
+.text-amber-800, .text-amber-900, .text-amber-950 { color: #fcd34d; }
