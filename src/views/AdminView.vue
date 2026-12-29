@@ -141,8 +141,9 @@ function remove(p) {
                 {{ t('nextPerson') }}
               </button>
               <button v-if="session.status === 'drawing' && !allDrawn" class="btn-secondary" :disabled="busy" @click="finish">{{ t('finish') }}</button>
-              <button v-if="session.status !== 'lobby'" class="btn-secondary" :disabled="busy" @click="backToLobby">{{ t('backToLobby') }}</button>
+              <button v-if="session.status === 'drawing'" class="btn-secondary" :disabled="busy" @click="backToLobby">{{ t('backToLobby') }}</button>
             </div>
+            <p v-if="session.status === 'finished'" class="mt-4 rounded-2xl bg-stone-100 p-3 font-semibold text-stone-700">🔒 {{ t('sessionClosedAdmin') }}</p>
             <p v-if="actionError" class="mt-3 rounded-2xl bg-red-50 p-3 text-red-800">{{ actionError }}</p>
           </div>
 
