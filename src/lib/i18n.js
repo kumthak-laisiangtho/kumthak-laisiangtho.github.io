@@ -314,7 +314,7 @@ const messages = {
     you: 'nang',
     welcomeAll: 'Hong muak ing!',
     scanQr: 'QR code scan in, ahih kei leh link hon inla {code} code gelh in',
-    pressDraw: 'Na device ah “Ka mun aih in” met in ✨',
+    pressDraw: 'Na device ah “Laisiangtho mun sawk ta in” met in ✨',
     thanksTonight: 'Tu zan a ding lungdam! 🎉',
     drawnOf: 'Mi {n} lak panin {d} in 2027 a ding amau laisiangtho mun ding ngah khin uh hi.',
     cardTitle: '2027 Ading Kumthak Laisiangtho Mun',
