@@ -98,7 +98,7 @@ async function saveJpg() {
 </script>
 
 <template>
-  <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,440px)_1fr]">
+  <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,540px)_1fr]">
     <!-- Live preview (this exact node becomes the JPG) -->
     <div class="mx-auto w-full" :class="opt.orientation === 'landscape' ? 'max-w-[520px]' : 'max-w-[400px]'">
       <div ref="cardRef" class="relative w-full overflow-hidden rounded-[28px] shadow-2xl" :class="opt.orientation === 'landscape' ? 'aspect-[5/4]' : 'aspect-[4/5]'"
@@ -131,7 +131,7 @@ async function saveJpg() {
           </div>
 
           <div class="min-w-0 flex-1">
-          <p class="mt-4 whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.14em]" :style="{ color: theme.accent }">{{ t('cardTitle') }}</p>
+          <p class="mt-4 text-[11px] font-bold uppercase tracking-[0.14em]" :style="{ color: theme.accent }">{{ t('cardTitle') }}</p>
           <h3 class="mt-1 font-bold leading-tight" :style="{ fontSize: opt.nameSize + 'px' }">{{ participant.name }}</h3>
 
           <div class="my-3 h-px w-24" :class="opt.design === 'side' || opt.orientation === 'landscape' ? '' : 'mx-auto'" :style="{ background: theme.accent }" />
