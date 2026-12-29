@@ -176,6 +176,14 @@ async function draw() {
       <RouterLink to="/" class="btn-primary mt-4">{{ t('toHome') }}</RouterLink>
     </div>
 
+    <!-- Finished session: code no longer usable -->
+    <div v-else-if="!me && session.status === 'finished'" class="card mx-auto max-w-lg text-center">
+      <p class="text-5xl">🎉</p>
+      <p class="mt-3 font-serif text-2xl font-bold">{{ t('sessionClosed') }}</p>
+      <p class="mt-2 text-stone-600">{{ t('sessionClosedText') }}</p>
+      <RouterLink to="/" class="btn-primary mt-5">{{ t('toHome') }}</RouterLink>
+    </div>
+
     <!-- Registration -->
     <form v-else-if="!me" class="card mx-auto max-w-md" @submit.prevent="join">
       <h1 class="text-center font-serif text-3xl font-bold">{{ t('welcome') }}</h1>
