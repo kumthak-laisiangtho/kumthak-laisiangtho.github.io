@@ -4,11 +4,11 @@
 
 body { @apply bg-stone-100 text-stone-900 antialiased; }
 
-.btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-stone-900 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-40; }
-.btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-stone-300 bg-white px-4 py-2.5 font-semibold text-stone-800 transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40; }
-.input { @apply w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-200; }
-.card { @apply rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-200; }
-.label { @apply mb-1 block text-sm font-semibold text-stone-700; }
+.btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 font-semibold shadow-lg shadow-amber-500/20 transition disabled:cursor-not-allowed disabled:opacity-40; background: linear-gradient(135deg,#f6c453,#d97706); color:#1c1206; } .btn-primary:hover { filter: brightness(1.08); }
+.btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 font-semibold transition disabled:cursor-not-allowed disabled:opacity-40; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.08); color:#f5f0e6; backdrop-filter: blur(8px); } .btn-secondary:hover { background:rgba(255,255,255,.16); }
+.input { @apply w-full rounded-2xl px-4 py-3 outline-none; border:1px solid rgba(255,255,255,.25); background:rgba(10,12,35,.55); color:#fff7e6; } .input::placeholder{color:#a8a29e} .input:focus{border-color:#f6c453; box-shadow:0 0 0 3px rgba(246,196,83,.25)}
+.card { @apply rounded-3xl p-5 shadow-xl; background:rgba(16,18,48,.62); border:1px solid rgba(255,255,255,.14); backdrop-filter: blur(14px); color:#f5f0e6; }
+.label { @apply mb-1 block text-sm font-semibold; color:#e7dfcf; }
 
 @keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
 .animate-floaty { animation: floaty 2.4s ease-in-out infinite; }
@@ -51,16 +51,24 @@ body { color: #f5f0e6; }
 @media (prefers-reduced-motion: reduce) {
   .animated-bg, .animated-bg .orb, .animated-bg .twinkles, .animated-bg::after { animation: none; }
 }
-/* Light text on the dark sky; white cards keep dark text */
+/* Content matches the night sky: dark glass surfaces, light text */
 .text-stone-500 { color: #c9c2b4; }
 .text-stone-600 { color: #ddd6c8; }
 .text-stone-700 { color: #ece5d8; }
 .text-amber-700 { color: #fcd34d; }
-.card, .bg-white { color: #1c1917; }
-.card .text-stone-500, .bg-white .text-stone-500 { color: #78716c; }
-.card .text-stone-600, .bg-white .text-stone-600 { color: #57534e; }
-.card .text-stone-700, .bg-white .text-stone-700 { color: #44403c; }
-.card .text-amber-700, .bg-white .text-amber-700 { color: #b45309; }
+.text-emerald-600, .text-emerald-700 { color: #6ee7b7; }
+.text-red-700, .text-red-800 { color: #fca5a5; }
+.bg-white { background: rgba(255,255,255,.09) !important; color: #f5f0e6; backdrop-filter: blur(10px); }
+img.bg-white { background: #fff !important; } /* QR codes stay scannable */
+.bg-stone-50, .bg-stone-100, .bg-stone-200 { background: rgba(255,255,255,.08) !important; }
+.bg-amber-50, .bg-amber-100 { background: rgba(217,119,6,.18) !important; color:#fde68a; }
+.bg-red-50 { background: rgba(185,28,28,.22) !important; }
+.bg-emerald-50 { background: rgba(5,150,105,.22) !important; color:#a7f3d0; }
+.ring-stone-200, .ring-stone-300 { --tw-ring-color: rgba(255,255,255,.16) !important; }
+.border-stone-300 { border-color: rgba(255,255,255,.22) !important; }
+select.input option { color: #1c1917; }
+input[type="range"] { accent-color: #f6c453; }
+input[type="color"] { background: transparent; }
 @media (max-width: 640px) {
   .animated-bg::after { width: 46px; height: 46px; right: 4%; top: 64px; }
 }
