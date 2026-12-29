@@ -5,6 +5,7 @@ import { lang, languages, setLang, t } from './lib/i18n'
 
 <template>
   <div class="min-h-screen">
+    <div class="animated-bg" aria-hidden="true"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div><div class="twinkles"></div></div>
     <header class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
       <RouterLink to="/" class="font-serif text-lg font-bold tracking-tight sm:text-2xl">{{ t('appTitle') }}</RouterLink>
       <div class="flex items-center gap-3">
