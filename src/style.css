@@ -73,3 +73,5 @@ input[type="color"] { background: transparent; }
   .animated-bg::after { width: 46px; height: 46px; right: 4%; top: 64px; }
 }
 .text-amber-800, .text-amber-900, .text-amber-950 { color: #fcd34d; }
+
+.card-frame { container-type: inline-size; }
