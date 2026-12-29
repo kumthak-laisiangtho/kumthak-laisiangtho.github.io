@@ -34,7 +34,7 @@ function join() {
   <main class="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:pt-12">
     <section class="overflow-hidden rounded-[2rem] bg-stone-900 px-6 py-12 text-center text-white shadow-xl sm:px-12">
       <p class="text-sm font-bold uppercase tracking-[0.3em] text-amber-300">{{ t('heroKicker') }}</p>
-      <h1 class="mx-auto mt-4 max-w-2xl font-serif text-4xl font-bold leading-tight sm:text-6xl">
+      <h1 class="mx-auto mt-4 max-w-2xl font-serif text-4xl font-bold uppercase leading-tight sm:text-6xl">
         {{ t('heroTitle') }}
       </h1>
       <p class="mx-auto mt-4 max-w-xl leading-7 text-stone-300">
