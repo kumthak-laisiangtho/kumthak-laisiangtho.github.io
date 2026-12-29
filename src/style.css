@@ -61,3 +61,6 @@ body { color: #f5f0e6; }
 .card .text-stone-600, .bg-white .text-stone-600 { color: #57534e; }
 .card .text-stone-700, .bg-white .text-stone-700 { color: #44403c; }
 .card .text-amber-700, .bg-white .text-amber-700 { color: #b45309; }
+@media (max-width: 640px) {
+  .animated-bg::after { width: 46px; height: 46px; right: 4%; top: 64px; }
+}
