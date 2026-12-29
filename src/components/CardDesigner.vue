@@ -125,12 +125,13 @@ async function saveJpg() {
         <div v-if="opt.design === 'frame'" class="pointer-events-none absolute inset-5 rounded-[18px] border-2" :style="{ borderColor: theme.ring }" />
         <div v-if="!theme.bg.includes('url(')" class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-25" :style="{ background: theme.accent }" />
         <div v-if="!theme.bg.includes('url(')" class="pointer-events-none absolute -bottom-20 -left-16 h-52 w-52 rounded-full opacity-20" :style="{ background: theme.accent }" />
-        <p v-if="opt.design !== 'minimal'" class="absolute left-0 right-0 top-6 text-center text-xs font-bold uppercase tracking-[0.35em]" :style="{ color: theme.accent }">✦ ✦ ✦</p>
 
-        <div class="relative flex h-full items-center px-7 pb-6 pt-10"
+        <div class="relative flex h-full items-center px-7 pb-6 pt-6"
              :class="opt.design === 'side' || opt.orientation === 'landscape' ? 'flex-row gap-5 text-left' : 'flex-col text-center'"
              :style="opt.design === 'polaroid' ? { background: 'rgba(255,255,255,.92)', margin: '14px', borderRadius: '10px', color: '#27272a', transform: `translateY(${opt.textOffsetY}px)` } : { transform: `translateY(${opt.textOffsetY}px)` }">
-          <div class="shrink-0 overflow-hidden"
+          <div class="flex shrink-0 flex-col items-center" :class="{ 'w-full': opt.design === 'banner' && opt.orientation !== 'landscape' }">
+          <p v-if="opt.design !== 'minimal'" class="mb-2 text-center text-xs font-bold uppercase tracking-[0.35em]" :style="{ color: theme.accent }">✦ ✦ ✦</p>
+          <div class="overflow-hidden"
                :style="{
                  width: opt.design === 'banner' && opt.orientation !== 'landscape' ? '100%' : fit.portraitSize,
                  height: fit.portraitHeight,
@@ -145,6 +146,7 @@ async function saveJpg() {
                  :style="{ background: theme.accent, color: theme.bg.includes('#0b1026') || theme.id === 'gold' ? '#1c1917' : '#ffffff' }">
               {{ initials(participant.name) }}
             </div>
+          </div>
           </div>
 
           <div class="min-w-0 flex-1">
