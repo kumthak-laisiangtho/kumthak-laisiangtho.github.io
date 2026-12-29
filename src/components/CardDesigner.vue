@@ -56,6 +56,20 @@ watch(verse, (v) => {
   opt.verseSize = len > 240 ? 14.5 : len > 190 ? 15.5 : len > 140 ? 16.5 : len > 100 ? 17.5 : 18.5
   opt.portraitSize = len > 200 ? 100 : len > 140 ? 115 : 132
 }, { immediate: true })
+// Guaranteed fit: effective sizes are capped by verse length + orientation,
+// so title, name, verse and reference always stay inside the frame.
+const fit = computed(() => {
+  const len = verse.value.text.length
+  const land = opt.orientation === 'landscape'
+  const verseCap = land
+    ? (len > 260 ? 13 : len > 210 ? 14 : len > 160 ? 15 : len > 110 ? 16.5 : 18)
+    : (len > 260 ? 13.5 : len > 210 ? 14.5 : len > 160 ? 15.5 : len > 110 ? 17 : 18.5)
+  return {
+    verseSize: Math.min(opt.verseSize, verseCap),
+    portraitSize: Math.min(opt.portraitSize, land ? (len > 200 ? 118 : 148) : 190),
+    nameSize: Math.min(opt.nameSize, land ? 24 : 30),
+  }
+})
 const theme = computed(() => themes.find((x) => x.id === opt.themeId))
 const themeName = (id) => t('themes')[id] ?? id
 const designName = (id) => t('designs')[id] ?? id
@@ -100,8 +114,8 @@ async function saveJpg() {
 <template>
   <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,540px)_1fr]">
     <!-- Live preview (this exact node becomes the JPG) -->
-    <div class="mx-auto w-full" :class="opt.orientation === 'landscape' ? 'max-w-[520px]' : 'max-w-[400px]'">
-      <div ref="cardRef" class="relative w-full overflow-hidden rounded-[28px] shadow-2xl" :class="opt.orientation === 'landscape' ? 'aspect-[5/4]' : 'aspect-[4/5]'"
+    <div class="mx-auto w-full" :class="opt.orientation === 'landscape' ? 'max-w-[560px]' : 'max-w-[400px]'">
+      <div ref="cardRef" class="relative w-full overflow-hidden rounded-[28px] shadow-2xl" :class="opt.orientation === 'landscape' ? 'aspect-[16/9]' : 'aspect-[4/5]'"
            :style="{ background: theme.bg, color: ink, fontFamily: font.family }">
         <!-- subtle ornament -->
         <div v-if="!['banner','minimal','polaroid'].includes(opt.design)" class="pointer-events-none absolute inset-3 rounded-[22px] border" :style="{ borderColor: theme.ring }" />
@@ -115,8 +129,8 @@ async function saveJpg() {
              :style="opt.design === 'polaroid' ? { background: 'rgba(255,255,255,.92)', margin: '14px', borderRadius: '10px', color: '#27272a', transform: `translateY(${opt.textOffsetY}px)` } : { transform: `translateY(${opt.textOffsetY}px)` }">
           <div class="shrink-0 overflow-hidden"
                :style="{
-                 width: opt.design === 'banner' ? '100%' : opt.portraitSize + 'px',
-                 height: (opt.design === 'banner' ? Math.round(opt.portraitSize * 1.15) : opt.design === 'arch' ? Math.round(opt.portraitSize * 1.25) : opt.portraitSize) + 'px',
+                 width: opt.design === 'banner' && opt.orientation !== 'landscape' ? '100%' : fit.portraitSize + 'px',
+                 height: (opt.design === 'banner' && opt.orientation !== 'landscape' ? Math.round(fit.portraitSize * 1.15) : opt.design === 'arch' ? Math.round(fit.portraitSize * 1.25) : fit.portraitSize) + 'px',
                  borderRadius: opt.design === 'banner' ? '20px' : opt.design === 'polaroid' ? '6px' : opt.design === 'arch' ? '9999px 9999px 24px 24px' : opt.shape === 'circle' ? '9999px' : '28px',
                  border: '3px solid rgba(255,255,255,.9)',
                  boxShadow: '0 10px 30px rgba(0,0,0,.28)',
@@ -132,11 +146,11 @@ async function saveJpg() {
 
           <div class="min-w-0 flex-1">
           <p class="mt-4 text-[11px] font-bold uppercase tracking-[0.14em]" :style="{ color: theme.accent }">{{ t('cardTitle') }}</p>
-          <h3 class="mt-1 font-bold leading-tight" :style="{ fontSize: opt.nameSize + 'px' }">{{ participant.name }}</h3>
+          <h3 class="mt-1 font-bold leading-tight" :style="{ fontSize: fit.nameSize + 'px' }">{{ participant.name }}</h3>
 
           <div class="my-3 h-px w-24" :class="opt.design === 'side' || opt.orientation === 'landscape' ? '' : 'mx-auto'" :style="{ background: theme.accent }" />
 
-          <p class="leading-snug" :style="{ fontSize: opt.verseSize + 'px' }">”{{ verse.text }}”</p>
+          <p class="leading-snug" :style="{ fontSize: fit.verseSize + 'px' }">”{{ verse.text }}”</p>
           <p class="mt-2.5 text-[13px] font-semibold uppercase tracking-widest" :style="{ color: theme.accent }">{{ verse.ref }} · {{ verseVersions[lang] }}</p>
           </div>
         </div>
