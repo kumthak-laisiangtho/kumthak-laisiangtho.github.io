@@ -3,7 +3,9 @@ import { computed, onMounted, ref } from 'vue'
 import QRCode from 'qrcode'
 import Avatar from '../components/Avatar.vue'
 import { useSession } from '../composables/useSession'
-import { displayUrl, joinUrl, removeParticipant, saveOrder, updateSession } from '../lib/api'
+import { addParticipant, displayUrl, drawVerse, joinUrl, removeParticipant, saveOrder, updateSession } from '../lib/api'
+import { compressImage } from '../lib/image'
+import CardDesigner from '../components/CardDesigner.vue'
 import { lang, t } from '../lib/i18n'
 import { localizeVerse } from '../data/verses'
 
@@ -79,6 +81,26 @@ function move(index, dir) {
   run(() => saveOrder(list))
 }
 
+// People without a phone/computer: admin registers them, draws for them,
+// and can design/save their card here.
+const manualName = ref('')
+const manualPhoto = ref('')
+const cardFor = ref(null)
+async function onManualPhoto(e) {
+  const file = e.target.files?.[0]
+  e.target.value = ''
+  if (!file) return
+  try { manualPhoto.value = await compressImage(file, { maxSize: 720 }) }
+  catch { actionError.value = t('photoError') }
+}
+const addManual = () => run(async () => {
+  if (!manualName.value.trim()) return
+  await addParticipant(session.value.id, { name: manualName.value, avatarUrl: manualPhoto.value })
+  manualName.value = ''
+  manualPhoto.value = ''
+})
+const drawForCurrent = () => run(() => drawVerse(session.value.id, current.value.id))
+
 function remove(p) {
   if (!confirm(t('confirmRemove', { name: p.name }))) return
   run(async () => {
@@ -143,6 +165,9 @@ function remove(p) {
               <button v-else-if="session.status === 'drawing'" class="btn-primary text-lg" :disabled="busy" @click="nextPerson">
                 {{ t('nextPerson') }}
               </button>
+              <button v-if="session.status === 'drawing' && current && !current.has_drawn" class="btn-secondary" :disabled="busy" @click="drawForCurrent">
+                🎲 {{ t('drawFor', { name: current.name }) }}
+              </button>
               <button v-if="session.status === 'drawing' && !allDrawn" class="btn-secondary" :disabled="busy" @click="finish">{{ t('finish') }}</button>
               <button v-if="session.status === 'drawing'" class="btn-secondary" :disabled="busy" @click="backToLobby">{{ t('backToLobby') }}</button>
             </div>
@@ -174,12 +199,39 @@ function remove(p) {
                 </div>
                 <span v-if="current?.id === p.id" class="rounded-full bg-amber-600 px-2 py-1 text-xs font-bold text-white">{{ t('onTurn') }}</span>
                 <div class="flex shrink-0 gap-1">
+                  <button v-if="p.has_drawn" class="btn-secondary !px-2.5 !py-1.5" :title="t('makeCard')" @click="cardFor = p">🎨</button>
                   <button class="btn-secondary !px-2.5 !py-1.5" :disabled="busy || i === 0" :title="t('moveUp')" @click="move(i, -1)">↑</button>
                   <button class="btn-secondary !px-2.5 !py-1.5" :disabled="busy || i === participants.length - 1" :title="t('moveDown')" @click="move(i, 1)">↓</button>
                   <button class="btn-secondary !px-2.5 !py-1.5 !text-red-700" :disabled="busy" :title="t('remove')" @click="remove(p)">✕</button>
                 </div>
               </li>
             </ul>
+          </div>
+
+          <div v-if="session.status !== 'finished'" class="card">
+            <h2 class="font-serif text-2xl font-bold">➕ {{ t('addManual') }}</h2>
+            <p class="mt-1 text-sm text-stone-500">{{ t('addManualHint') }}</p>
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+              <img v-if="manualPhoto" :src="manualPhoto" alt="" class="h-14 w-14 rounded-full object-cover ring-2 ring-amber-400" />
+              <input v-model="manualName" class="input min-w-[180px] flex-1" :placeholder="t('namePlaceholder')" @keyup.enter="addManual" />
+              <label class="btn-secondary cursor-pointer">
+                🖼️ {{ t('photoOptional') }}
+                <input type="file" accept="image/*,.heic,.heif" class="hidden" @change="onManualPhoto" />
+              </label>
+              <label class="btn-secondary cursor-pointer">
+                {{ t('takeSelfie') }}
+                <input type="file" accept="image/*" capture="user" class="hidden" @change="onManualPhoto" />
+              </label>
+              <button class="btn-primary" :disabled="busy || !manualName.trim()" @click="addManual">{{ t('addPerson') }}</button>
+            </div>
+          </div>
+
+          <div v-if="cardFor" class="card">
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="font-serif text-2xl font-bold">🎨 {{ t('cardFor', { name: cardFor.name }) }}</h2>
+              <button class="btn-secondary !px-3 !py-1.5" @click="cardFor = null">✕</button>
+            </div>
+            <div class="mt-4"><CardDesigner :participant="cardFor" /></div>
           </div>
         </div>
       </section>
