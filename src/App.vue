@@ -9,6 +9,7 @@ import { lang, languages, setLang, t } from './lib/i18n'
     <header class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
       <RouterLink to="/" class="font-serif text-lg font-bold uppercase tracking-wide sm:text-2xl">{{ t('appTitle') }}</RouterLink>
       <div class="flex items-center gap-3">
+        <RouterLink to="/dashboard" class="btn-secondary !px-3 !py-1.5 text-sm">📊 {{ t('dashboard') }}</RouterLink>
         <span class="hidden text-sm text-stone-500 lg:block">{{ t('tagline') }}</span>
         <nav class="flex rounded-full bg-white p-1 shadow-sm ring-1 ring-stone-200" aria-label="Language">
           <button v-for="l in languages" :key="l.id"
