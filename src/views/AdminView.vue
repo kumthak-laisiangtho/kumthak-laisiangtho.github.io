@@ -126,10 +126,10 @@ function remove(p) {
         <div class="card text-center">
           <p class="text-sm font-bold uppercase tracking-widest text-stone-500">{{ t('sessionCode') }}</p>
           <p class="mt-1 text-5xl font-extrabold tracking-[0.15em]">{{ code }}</p>
-          <img v-if="qr" :src="qr" alt="QR-kod till deltagarlänken" class="mx-auto mt-4 h-52 w-52 rounded-2xl ring-1 ring-stone-200" />
-          <p class="mt-2 break-all text-xs text-stone-500">{{ joinUrl(code) }}</p>
+          <img v-if="qr && session.status !== 'finished'" :src="qr" alt="QR-kod till deltagarlänken" class="mx-auto mt-4 h-52 w-52 rounded-2xl ring-1 ring-stone-200" />
+          <p v-if="session.status !== 'finished'" class="mt-2 break-all text-xs text-stone-500">{{ joinUrl(code) }}</p>
           <div class="mt-4 grid gap-2">
-            <button class="btn-secondary" @click="copy(joinUrl(code), 'join')">{{ copied === 'join' ? t('copied') : t('copyJoinLink') }}</button>
+            <button v-if="session.status !== 'finished'" class="btn-secondary" @click="copy(joinUrl(code), 'join')">{{ copied === 'join' ? t('copied') : t('copyJoinLink') }}</button>
             <button class="btn-secondary" @click="copy(displayUrl(code), 'display')">{{ copied === 'display' ? t('copied') : t('copyDisplayLink') }}</button>
             <a class="btn-secondary" :href="displayUrl(code)" target="_blank" rel="noopener">{{ t('openDisplay') }}</a>
           </div>
