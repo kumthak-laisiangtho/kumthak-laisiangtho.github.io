@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import Avatar from '../components/Avatar.vue'
 import CardDesigner from '../components/CardDesigner.vue'
 import { useSession } from '../composables/useSession'
-import { addParticipant, drawVerse } from '../lib/api'
+import { addParticipant, drawVerse, updateParticipantPhoto } from '../lib/api'
 import { compressImage } from '../lib/image'
 import { localizeVerse, verseVersions, verses } from '../data/verses'
 import { lang, t } from '../lib/i18n'
@@ -113,6 +113,15 @@ async function applyCrop() {
   }
   avatar.value = dataUrl
   cropping.value = false
+  // Already registered without a photo: save it straight to their participant row.
+  if (me.value) {
+    try {
+      await updateParticipantPhoto(me.value.id, dataUrl)
+      await refresh()
+    } catch (e) {
+      formError.value = e.message
+    }
+  }
 }
 
 async function join() {
@@ -241,11 +250,71 @@ async function draw() {
         <p class="mt-2 font-semibold text-stone-500">{{ myVerse.ref }} ({{ verseVersions[lang] }})</p>
         <p class="mt-3 text-stone-600">{{ t('designHint') }}</p>
       </div>
+
+      <div v-if="me && !me.avatar_url" class="card mx-auto mb-6 max-w-md text-center">
+        <p class="font-serif text-xl font-bold">{{ t('addPhotoLater') }}</p>
+        <p class="mt-1 text-sm text-stone-600">{{ t('addPhotoLaterHint') }}</p>
+        <template v-if="cropping">
+          <div class="relative mx-auto mt-4 h-48 w-48 touch-none select-none overflow-hidden rounded-full shadow ring-4 ring-amber-300"
+               @pointerdown="startCropDrag" @pointermove="onCropDrag" @pointerup="dragStart = null" @pointercancel="dragStart = null">
+            <img :src="rawPhoto" alt="" draggable="false" class="pointer-events-none h-full w-full object-cover"
+                 :style="{ transform: `translate(${cropX * 100}%, ${cropY * 100}%) scale(${cropZoom})` }" />
+          </div>
+          <p class="mt-2 text-sm text-stone-600">{{ t('cropHint') }}</p>
+          <label class="mx-auto mt-2 flex w-56 items-center gap-2 text-sm font-semibold text-stone-600">
+            {{ t('cropZoom') }}
+            <input v-model.number="cropZoom" type="range" min="1" max="3" step="0.05" class="flex-1 accent-amber-700" />
+          </label>
+          <button type="button" class="btn-primary mt-3" @click="applyCrop">{{ t('usePhoto') }}</button>
+        </template>
+        <div v-else class="mt-4 flex flex-wrap justify-center gap-2">
+          <label class="btn-secondary cursor-pointer">
+            {{ t('uploadPortrait') }}
+            <input type="file" accept="image/*,.heic,.heif" class="hidden" @change="onPhoto" />
+          </label>
+          <label class="btn-secondary cursor-pointer">
+            {{ t('takeSelfie') }}
+            <input type="file" accept="image/*,.heic,.heif" capture="user" class="hidden" @change="onPhoto" />
+          </label>
+        </div>
+        <p v-if="photoLoading" class="mt-2 text-sm font-semibold text-amber-700">{{ t('photoLoading') }}</p>
+        <p v-if="formError" class="mt-3 rounded-2xl bg-red-50 p-3 text-red-800">{{ formError }}</p>
+      </div>
       <CardDesigner :participant="me" />
     </section>
 
     <!-- Waiting / turn -->
     <section v-else class="mx-auto max-w-2xl text-center">
+
+      <div v-if="me && !me.avatar_url" class="card mx-auto mb-6 max-w-md text-center">
+        <p class="font-serif text-xl font-bold">{{ t('addPhotoLater') }}</p>
+        <p class="mt-1 text-sm text-stone-600">{{ t('addPhotoLaterHint') }}</p>
+        <template v-if="cropping">
+          <div class="relative mx-auto mt-4 h-48 w-48 touch-none select-none overflow-hidden rounded-full shadow ring-4 ring-amber-300"
+               @pointerdown="startCropDrag" @pointermove="onCropDrag" @pointerup="dragStart = null" @pointercancel="dragStart = null">
+            <img :src="rawPhoto" alt="" draggable="false" class="pointer-events-none h-full w-full object-cover"
+                 :style="{ transform: `translate(${cropX * 100}%, ${cropY * 100}%) scale(${cropZoom})` }" />
+          </div>
+          <p class="mt-2 text-sm text-stone-600">{{ t('cropHint') }}</p>
+          <label class="mx-auto mt-2 flex w-56 items-center gap-2 text-sm font-semibold text-stone-600">
+            {{ t('cropZoom') }}
+            <input v-model.number="cropZoom" type="range" min="1" max="3" step="0.05" class="flex-1 accent-amber-700" />
+          </label>
+          <button type="button" class="btn-primary mt-3" @click="applyCrop">{{ t('usePhoto') }}</button>
+        </template>
+        <div v-else class="mt-4 flex flex-wrap justify-center gap-2">
+          <label class="btn-secondary cursor-pointer">
+            {{ t('uploadPortrait') }}
+            <input type="file" accept="image/*,.heic,.heif" class="hidden" @change="onPhoto" />
+          </label>
+          <label class="btn-secondary cursor-pointer">
+            {{ t('takeSelfie') }}
+            <input type="file" accept="image/*,.heic,.heif" capture="user" class="hidden" @change="onPhoto" />
+          </label>
+        </div>
+        <p v-if="photoLoading" class="mt-2 text-sm font-semibold text-amber-700">{{ t('photoLoading') }}</p>
+        <p v-if="formError" class="mt-3 rounded-2xl bg-red-50 p-3 text-red-800">{{ formError }}</p>
+      </div>
       <div class="card">
         <Avatar :participant="me" size-class="mx-auto h-28 w-28 text-4xl" />
         <h1 class="mt-3 font-serif text-3xl font-bold">{{ me.name }}</h1>
