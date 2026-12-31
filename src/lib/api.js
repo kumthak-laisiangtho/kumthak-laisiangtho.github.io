@@ -141,3 +141,8 @@ export function joinUrl(code) {
 export function displayUrl(code) {
   return `${window.location.origin}${window.location.pathname}#/display/${code}`
 }
+
+export async function updateParticipantPhoto(participantId, avatarUrl) {
+  const { error } = await supabase.from('participants').update({ avatar_url: avatarUrl }).eq('id', participantId)
+  if (error) throw error
+}
