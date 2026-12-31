@@ -101,9 +101,9 @@ onUnmounted(() => {
 
     <section class="card mt-6">
       <h2 class="font-serif text-2xl font-bold uppercase">{{ t('sessions') }}</h2>
-      <p v-if="!sessions.length" class="mt-3 text-stone-500">{{ t('noSessions') }}</p>
+      <p v-if="!active.length" class="mt-3 text-stone-500">{{ t('noSessions') }}</p>
       <ul v-else class="mt-4 space-y-3">
-        <li v-for="s in sessions" :key="s.id" class="rounded-2xl bg-white/5 p-4">
+        <li v-for="s in active" :key="s.id" class="rounded-2xl bg-white/5 p-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-mono text-lg font-bold tracking-widest">{{ s.code }}</span>
             <span class="rounded-full px-3 py-1 text-xs font-bold uppercase"
