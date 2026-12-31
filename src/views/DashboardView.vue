@@ -41,8 +41,8 @@ const totalParticipants = computed(() =>
   active.value.reduce((n, s) => n + (counts.value[s.id]?.total ?? 0), 0))
 const totalDrawn = computed(() =>
   active.value.reduce((n, s) => n + (counts.value[s.id]?.drawn ?? 0), 0))
-// Estimate: each participant = 1 connection, plus admin + projector per active session, plus this dashboard.
-const usedConnections = computed(() => totalParticipants.value + active.value.length * 2 + 1)
+// Estimate: each participant = 1 connection, plus admin + projector per active session.
+const usedConnections = computed(() => totalParticipants.value + active.value.length * 2)
 const placesLeft = computed(() => Math.max(0, MAX_CONNECTIONS - usedConnections.value))
 const usedPct = computed(() => Math.min(100, Math.round((usedConnections.value / MAX_CONNECTIONS) * 100)))
 
