@@ -143,6 +143,6 @@ export function displayUrl(code) {
 }
 
 export async function updateParticipantPhoto(participantId, avatarUrl) {
-  const { error } = await supabase.from('participants').update({ avatar_url: avatarUrl }).eq('id', participantId)
+  const { error } = await requireSupabase().from('participants').update({ avatar_url: avatarUrl }).eq('id', participantId)
   if (error) throw error
 }
